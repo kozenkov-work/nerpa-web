@@ -1,4 +1,4 @@
-import { blocks } from "../../data/blocks/index";
+import { blocks } from "@/core/data/blocks/index";
 import Connection from "./Connection";
 import "./style.scss";
 

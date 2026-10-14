@@ -1,6 +1,7 @@
 import { signal, computed } from "@preact/signals";
 import { createModel } from "@preact/signals";
 import blocksModel from "./BlocksModel";
+import { blocks } from "../../../core/data/blocks";
 
 const WiresModel = createModel(() => {
   const wires = computed(() => {
@@ -9,24 +10,24 @@ const WiresModel = createModel(() => {
     const positions = positionsSignal.value;
 
     return Object.keys(blocks)
-      .reduce((wires, toId) => {
-        const inputs = blocks[toId].inputs;
+      .reduce((wires, fromId) => {
+        const outputs = blocks[fromId].outputs;
 
         return [
           ...wires,
-          ...Object.keys(inputs).map((inputName) => {
-            const source = inputs[inputName].source;
+          ...Object.keys(outputs).map((outputName) => {
+            const target = outputs[outputName].target;
 
-            if (!source) return null;
+            if (!target?.id) return null;
 
             const fromRect = document
               .querySelector(
-                `#block-${source.id} .outputs .connection#${source.output} .circle`,
+                `#block-${fromId} .outputs .connection#${outputName} .circle`,
               )
-              .getBoundingClientRect();
+              ?.getBoundingClientRect();
             const toRect = document
               .querySelector(
-                `#block-${toId} .inputs .connection#${inputName} .circle`,
+                `#block-${target.id} .inputs .connection#${target.input} .circle`,
               )
               .getBoundingClientRect();
             const playgroundRect = document
@@ -34,7 +35,7 @@ const WiresModel = createModel(() => {
               .getBoundingClientRect();
 
             return {
-              id: `${source.id} ${toId}`,
+              id: `${fromId} ${target.id}`,
               from: {
                 x: fromRect.left + fromRect.width / 2 - playgroundRect.left,
                 y: fromRect.top + fromRect.height / 2 - playgroundRect.top,
@@ -58,19 +59,7 @@ const WiresModel = createModel(() => {
     onWiringStarted(event, fromId, outputName) {
       event.preventDefault();
 
-      const { toId, inputName } = Object.keys(blocksModel.blocks.value).reduce(
-        (result, toId) => {
-          const to = blocksModel.blocks.value[toId];
-          const inputName = Object.keys(to.inputs).find(
-            (inputName) => to.inputs[inputName].source?.id === fromId,
-          );
-          if (!inputName) return result;
-
-          return { toId, inputName };
-        },
-        {},
-      );
-      if (toId) blocksModel.connect(null, null, toId, inputName);
+      blocksModel.connect(fromId, outputName, null, null);
 
       const playgroundRect = document
         .querySelector(".playground")
@@ -84,11 +73,11 @@ const WiresModel = createModel(() => {
       tempWire.value = {
         fromId,
         outputName,
-        from: {
+        to: {
           x,
           y,
         },
-        to: {
+        from: {
           x,
           y,
         },

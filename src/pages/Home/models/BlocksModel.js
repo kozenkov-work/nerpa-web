@@ -1,6 +1,9 @@
 import { signal, computed } from "@preact/signals";
 import { createModel } from "@preact/signals";
-import { blocks as newBlocks } from "../data/blocks";
+import { blocks as newBlocks } from "@/core/data/blocks";
+import { blocks } from "../../../core/data/blocks";
+import { linesBuilder } from "../../../core/linesBuilder";
+import { binaryBuilder } from "../../../core/binaryBuilder";
 
 const BlocksModel = createModel(() => {
   const blocks = signal({});
@@ -10,6 +13,14 @@ const BlocksModel = createModel(() => {
     positions,
     blocks,
     move(axis, id, value) {
+      const relativeValue = document
+        .querySelector(`#block-${id}`)
+        .getBoundingClientRect()[axis];
+      if (relativeValue < 50)
+        document
+          .querySelector(".playground")
+          .scrollBy({ top: 500, behavior: "smooth" });
+
       positions.value = {
         ...positions.value,
         [id]: {
@@ -18,29 +29,53 @@ const BlocksModel = createModel(() => {
         },
       };
     },
-    connect(fromId, outputName, toId, inputName ) {
+    connect(fromId, outputName, toId, inputName) {
       if (
-        fromId &&
+        toId &&
         blocks.value[toId].inputs[inputName].type !==
         blocks.value[fromId].outputs[outputName].type
       ) {
         //TODO: add error handling
-        console.error('Input and output type mismatch')
+        console.error("Input and output type mismatch");
         return;
+      }
+
+      const fromBlock = blocks.value[fromId];
+      const toBlock = blocks.value[toId];
+
+      if (toId) {
+        blocks.value = {
+          ...blocks.value,
+          [toId]: {
+            ...toBlock,
+            inputs: {
+              ...toBlock.inputs,
+              [inputName]: {
+                ...toBlock.inputs[inputName],
+                source: {
+                  id: fromId,
+                  output: outputName,
+                },
+              },
+            },
+          },
+        };
       }
 
       blocks.value = {
         ...blocks.value,
-        [toId]: {
-          ...blocks.value[toId],
-          inputs: {
-            ...blocks.value[toId].inputs,
-            [inputName]: {
-              ...blocks.value[toId].inputs[inputName],
-              source: {
-                id: fromId,
-                output: outputName
-              },
+        [fromId]: {
+          ...fromBlock,
+          outputs: {
+            ...fromBlock.outputs,
+            [outputName]: {
+              ...blocks.value[fromId].outputs[outputName],
+              target: toId
+                ? {
+                  id: toId,
+                  input: inputName,
+                }
+                : null,
             },
           },
         },
@@ -57,7 +92,6 @@ const BlocksModel = createModel(() => {
             ...inputs,
             [input]: {
               type: newBlock.inputs[input].type,
-              source: null,
             },
           }),
           {},
@@ -67,6 +101,7 @@ const BlocksModel = createModel(() => {
             ...outputs,
             [output]: {
               type: newBlock.outputs[output].type,
+              target: null,
             },
           }),
           {},
@@ -81,11 +116,33 @@ const BlocksModel = createModel(() => {
       positions.value = {
         ...positions.value,
         [id]: {
-          x: 100,
+          x: 400,
           y: 100,
         },
       };
     },
+    save() {
+      return JSON.stringify({
+        blocks: blocks.value,
+        positions: positions.value,
+      });
+    },
+    load(str) {
+      const { blocks, positions } = JSON.parse(str);
+      this.blocks.value = blocks;
+      this.positions.value = positions;
+    },
+    build() {
+      const blocks = this.blocks.value
+
+      const rootBlock = Object.entries(blocks).find(([, block]) => block.type === 'flow-functions-start')[0]
+
+      const buildLines = linesBuilder(blocks)
+
+      const lines = buildLines(rootBlock)
+
+      return binaryBuilder(lines)
+    }
   };
 });
 

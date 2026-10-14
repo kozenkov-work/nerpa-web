@@ -9,6 +9,7 @@ import "./style.scss";
 import blocksModel from "../../models/BlocksModel";
 import Wires from "./Wires";
 import wiresModel from "../../models/WiresModel";
+import Grid from "./Grid";
 
 export default function Playground() {
   return (
@@ -22,6 +23,7 @@ export default function Playground() {
         )}
       </For>
       <Wires />
+      <Grid />
     </div>
   );
 }

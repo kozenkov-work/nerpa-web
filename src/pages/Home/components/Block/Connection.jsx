@@ -1,5 +1,5 @@
-import { blocks } from "../../data/blocks/index";
-import { connectionsColors } from "../../data/colors";
+import { blocks } from "@/core/data/blocks/index";
+import { connectionsColors } from "@/core/data/colors";
 
 export default function Connection({
   type,

@@ -1,10 +1,10 @@
 .block {
-  background-color: darkred;
+  background-color: var(--background);
   width: max-content;
   max-width: 150px;
   padding: 6px;
   border-radius: 6px;
-  box-shadow: 1px 1px 4px white;
+  box-shadow: 2px 4px 8px #444;
   cursor: pointer;
 
   display: flex;
@@ -48,7 +48,7 @@
           width: 8px;
           height: 8px;
           border-radius: 99px;
-          border: 2px solid darkred;
+          border: 2px solid var(--background);
         }
 
         .label {

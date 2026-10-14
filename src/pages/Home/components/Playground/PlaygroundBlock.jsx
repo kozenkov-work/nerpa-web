@@ -3,7 +3,7 @@ import { useResizing } from "../../hooks/useResizingNew";
 import Block from "../Block";
 import { useRef, useEffect } from "preact/hooks";
 import blocksModel from "../../models/BlocksModel";
-import { blocks } from "../../data/blocks";
+import { blocks } from "@/core/data/blocks";
 import wiresModel from "../../models/WiresModel";
 import { useComputed } from "@preact/signals";
 

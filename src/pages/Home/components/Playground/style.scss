@@ -1,7 +1,7 @@
 .playground {
   position: relative;
   overflow: auto;
-  background-color: lightgray;
+  background-color: var(--background-playground);
   flex: 1;
 
   .block {
