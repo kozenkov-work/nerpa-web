@@ -1,0 +1,69 @@
+.project {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr auto;
+
+  > .panel-wrapper {
+    position: relative;
+    grid-area: 1 / 1 / -1 / 2;
+    min-height: 0;
+  }
+
+  > .playground {
+    grid-area: 1 / 1 / -1 / -1;
+    min-height: 0;
+  }
+
+  > .toolbar {
+    grid-area: 1 / 2 / 2 / 3;
+    z-index: 5;
+  }
+
+  > .function-tabs {
+    grid-area: 3 / 2 / 4 / 3;
+  }
+
+  &.missing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: color-mix(in srgb, var(--foreground) 72%, transparent);
+  }
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 0 0;
+  pointer-events: none;
+
+  a,
+  button {
+    pointer-events: auto;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    margin: 0;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--background);
+    border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+    box-shadow: 0 8px 20px var(--shadow);
+    color: color-mix(in srgb, var(--foreground) 72%, transparent);
+    text-decoration: none;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--background) 82%, var(--foreground));
+    }
+  }
+}

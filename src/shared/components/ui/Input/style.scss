@@ -1,0 +1,32 @@
+.ui-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 26px;
+  margin: 0;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
+  background: color-mix(in srgb, black 28%, var(--block-color, var(--background)));
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  cursor: text;
+  user-select: text;
+
+  &:focus {
+    border-color: color-mix(in srgb, var(--foreground) 42%, transparent);
+  }
+
+  &[type="number"] {
+    appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+}

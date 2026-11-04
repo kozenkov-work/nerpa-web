@@ -1,5 +1,8 @@
+import { blockColors } from "@/core/data/colors";
+
 export default {
   label: "Если",
+  color: blockColors.flow,
   inputs: {
     condition: {
       type: "boolean",
@@ -19,5 +22,36 @@ export default {
       type: "flow",
       label: "Иначе",
     },
+  },
+  build: ({ linesBuilder, block, lineBuilder }) => {
+    const conditionLines = linesBuilder(block.inputs.condition.source.id);
+    const thenLines = block.outputs.then.target
+      ? linesBuilder(block.outputs.then.target.id)
+      : [];
+    const elseLines = block.outputs.else.target
+      ? linesBuilder(block.outputs.else.target.id)
+      : [];
+    const join = lineBuilder().instruction("CONST").arg(0).arg(0).line;
+    const drop = lineBuilder().instruction("POP").line;
+
+    if (!elseLines.length) {
+      return [
+        ...conditionLines,
+        lineBuilder().instruction("JMPF").labelArg(join.id).line,
+        ...thenLines,
+        join,
+        drop,
+      ];
+    }
+
+    return [
+      ...conditionLines,
+      lineBuilder().instruction("JMPF").labelArg(elseLines[0].id).line,
+      ...thenLines,
+      lineBuilder().instruction("JMP").labelArg(join.id).line,
+      ...elseLines,
+      join,
+      drop,
+    ];
   },
 };

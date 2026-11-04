@@ -1,8 +1,12 @@
+import { blockColors } from "@/core/data/colors";
+
 export default {
   isCategory: true,
   label: "Функции",
+  color: blockColors.flow,
   start: {
     label: "Начало функции",
+    color: blockColors.flow,
     inputs: [],
     outputs: {
       next: {
@@ -16,15 +20,16 @@ export default {
   },
   end: {
     label: "Конец функции",
+    color: blockColors.flow,
     inputs: {
       prev: {
         label: "Пред",
-        type: "flow"
-      }
+        type: "flow",
+      },
     },
     outputs: [],
-    build: ({}) => {
-      return []
-    }
-  }
+    build: ({ lineBuilder }) => {
+      return [lineBuilder().instruction("RET").line];
+    },
+  },
 }

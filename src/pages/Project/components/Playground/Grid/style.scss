@@ -1,0 +1,7 @@
+.grid {
+  position: absolute;
+  inset: calc(var(--grid-gap) * -400);
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--grid-dot) 2px, transparent 2px);
+  background-size: var(--grid-gap) var(--grid-gap);
+}

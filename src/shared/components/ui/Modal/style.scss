@@ -1,0 +1,58 @@
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(4 10 16 / 0.62);
+
+  .dialog {
+    width: min(400px, 100%);
+    border-radius: 16px;
+    background: var(--background);
+    border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+    box-shadow: 0 18px 40px var(--shadow);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 14px 12px 16px;
+    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+
+    .title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: color-mix(in srgb, var(--foreground) 78%, transparent);
+    }
+
+    .close {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--foreground);
+      font: inherit;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+
+      &:hover {
+        background: color-mix(in srgb, var(--foreground) 8%, transparent);
+      }
+    }
+  }
+
+  .body {
+    padding: 16px;
+  }
+}

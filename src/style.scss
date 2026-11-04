@@ -4,21 +4,33 @@
 	font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
 	line-height: 1.5;
 	font-weight: 400;
+	color: var(--foreground);
+	color-scheme: dark;
+}
+
+html,
+body {
+	height: 100%;
 }
 
 body {
 	margin: 0;
+	overflow: hidden;
+	background-color: var(--background-dark);
 }
 
 #app {
 	display: flex;
 	flex-direction: column;
-	min-height: 100vh;
+	height: 100%;
+	overflow: hidden;
 }
 
 main {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 

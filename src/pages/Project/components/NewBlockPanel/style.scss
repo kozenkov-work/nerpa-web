@@ -1,0 +1,102 @@
+.new-block-panel {
+  .blocks-list {
+    background-color: transparent;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+    min-width: 280px;
+    scrollbar-color: var(--background-light) transparent;
+  }
+
+  .category {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+
+    > .header {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      background-color: var(--block-color, var(--background-light));
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+
+      .icon {
+        width: 6px;
+        height: 6px;
+        margin-left: 2px;
+        border-right: 2px solid color-mix(in srgb, var(--foreground) 65%, transparent);
+        border-bottom: 2px solid color-mix(in srgb, var(--foreground) 65%, transparent);
+        transform: rotate(-45deg);
+        transition: transform 0.15s ease;
+        flex-shrink: 0;
+      }
+
+      .label {
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+
+      &:hover {
+        background-color: color-mix(in srgb, var(--block-color, var(--background-light)) 78%, var(--foreground));
+      }
+
+      &.open .icon {
+        transform: rotate(45deg);
+      }
+    }
+
+    > .childs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 2px 2px 4px 14px;
+
+      &.hidden {
+        display: none;
+      }
+    }
+  }
+
+  .block {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+
+    > .heading {
+      justify-content: flex-start;
+
+      > .label {
+        text-align: left;
+        width: 100%;
+      }
+    }
+
+    .connections.inputs .connection {
+      left: 0;
+    }
+
+    .connections.outputs .connection {
+      right: 0;
+    }
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--foreground) 32%, transparent);
+      background-color: color-mix(in srgb, var(--block-color) 82%, var(--foreground));
+    }
+  }
+}

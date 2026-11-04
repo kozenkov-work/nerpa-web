@@ -1,15 +1,15 @@
 export function binaryBuilder(lines) {
   const labels = {};
 
-  return lines.reduce((program, line, index) => {
+  lines.forEach((line, index) => {
     labels[line.id] = index;
+  });
 
-    const args = line.args.map((arg) => {
-      if (arg.label) return labels[arg.label];
-
-      return arg;
-    });
-
-    return `${program}\n${index}:${line.instruction} ${args.join(" ")}`;
-  }, "");
+  return lines
+    .map((line, index) => {
+      const args = line.args.map((arg) => (arg?.label ? labels[arg.label] : arg));
+      const suffix = args.length ? ` ${args.join(" ")}` : "";
+      return `${index}:${line.instruction}${suffix}`;
+    })
+    .join("\n");
 }

@@ -1,9 +1,11 @@
 :root {
-  --background-light: #003e67;
-  --background: #003355;
-  --background-dark: #002844;
+  --background-dark: #071018;
+  --background: #102433;
+  --background-light: #1a3c56;
 
-  --shadow: #82afdf;
+  --foreground: #d7e7f3;
+  --grid-dot: #2f5d7c;
+  --shadow: rgb(0 4 10 / 0.55);
 
-  --background-playground: #526070;
+  --background-playground: var(--background-dark);
 }

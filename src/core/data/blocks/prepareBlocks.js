@@ -20,7 +20,7 @@ function flatCategory(breadcrumbs, obj, objName) {
 
   return Object.keys(obj)
     .map((name) =>
-      !["isCategory", "label"].includes(name)
+      !["isCategory", "label", "color"].includes(name)
         ? flatCategory(
           objName ? [...breadcrumbs, objName] : breadcrumbs,
           obj[name],
