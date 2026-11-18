@@ -1,5 +1,4 @@
-import { blockColors } from "@/core/data/colors";
-import Input from "@/shared/components/ui/Input";
+import { blockColors } from "../../../colors.js";
 
 export default {
   label: "Строка",
@@ -11,13 +10,7 @@ export default {
       label: "Значение",
     },
   },
-  content: ({ value, update }) => (
-    <Input
-      type="text"
-      value={value ?? ""}
-      onInput={(event) => update?.({ value: event.currentTarget.value })}
-    />
-  ),
+  fields: [{ name: "value", type: "text", defaultValue: "" }],
   fabric: (block) => {
     return { ...block, value: "" };
   },

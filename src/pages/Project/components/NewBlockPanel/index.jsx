@@ -1,13 +1,16 @@
 import Panel from "../Panel";
 
 import { categories } from "@/core/data/blocks/index";
+import { variableCategory } from "@/core/data/blocks/variableCategory";
 import { blockColors } from "@/core/data/colors";
 import functionsModel from "../../models/FunctionsModel";
 import Category from "./Category";
 
 import "./style.scss";
 
-export default function NewBlockPanel() {
+const { flow, consts, numbers, booleans, strings, pins, ...otherCategories } = categories;
+
+export default function NewBlockPanel({ variables, onAdd }) {
   const mine = {
     isCategory: true,
     label: "Мои функции",
@@ -23,10 +26,22 @@ export default function NewBlockPanel() {
     };
   }
 
+  const palette = {
+    flow,
+    my: mine,
+    consts,
+    variables: variableCategory(variables),
+    numbers,
+    booleans,
+    strings,
+    pins,
+    ...otherCategories,
+  };
+
   return (
     <Panel className="new-block-panel" label="Добавление блока">
       <div className="blocks-list">
-        <Category category={{ ...categories, my: mine }} />
+        <Category category={palette} onAdd={onAdd} />
       </div>
     </Panel>
   );

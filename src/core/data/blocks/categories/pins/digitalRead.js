@@ -1,5 +1,4 @@
-import { blockColors } from "@/core/data/colors";
-import Input from "@/shared/components/ui/Input";
+import { blockColors } from "../../../colors.js";
 
 export default {
   label: "Прочитать пин",
@@ -11,13 +10,7 @@ export default {
       type: "boolean",
     },
   },
-  content: ({ pin, update }) => (
-    <Input
-      type="number"
-      value={pin ?? 0}
-      onInput={(event) => update?.({ pin: event.currentTarget.value })}
-    />
-  ),
+  fields: [{ name: "pin", type: "number", defaultValue: 0 }],
   fabric: (block) => {
     return { ...block, pin: 0 };
   },

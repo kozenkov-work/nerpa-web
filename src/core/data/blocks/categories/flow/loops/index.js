@@ -1,6 +1,6 @@
-import { blockColors } from "@/core/data/colors";
-import endOfLoop from "./endOfLoop";
-import whileDo from "./whileDo";
+import { blockColors } from "../../../../colors.js";
+import endOfLoop from "./endOfLoop.js";
+import whileDo from "./whileDo.js";
 
 export default {
   isCategory: true,

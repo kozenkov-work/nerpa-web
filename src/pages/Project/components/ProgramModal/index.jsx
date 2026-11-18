@@ -1,6 +1,7 @@
 import { useSignal } from "@preact/signals";
 
 import Modal from "@/shared/components/ui/Modal";
+import ToolbarButton from "../ToolbarButton";
 import functionsModel from "../../models/FunctionsModel";
 import projectsModel from "../../models/ProjectsModel";
 import "./style.scss";
@@ -67,8 +68,8 @@ export default function ProgramModal() {
   function show() {
     try {
       text.value = projectsModel.build(functionsModel.snapshot().functions);
-    } catch (error) {
-      text.value = error.message;
+    } catch {
+      return;
     }
     copied.value = false;
     open.value = true;
@@ -83,9 +84,7 @@ export default function ProgramModal() {
 
   return (
     <>
-      <button type="button" onClick={show}>
-        Загрузить
-      </button>
+      <ToolbarButton icon="code" label="Собрать программу" onClick={show} />
       {open.value && (
         <Modal title="Программа" onClose={() => (open.value = false)}>
           <div className="program-preview">

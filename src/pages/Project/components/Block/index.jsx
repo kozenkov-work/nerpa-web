@@ -1,6 +1,17 @@
 import { blocks } from "@/core/data/blocks/index";
+import Input from "@/shared/components/ui/Input";
+import Select from "@/shared/components/ui/Select";
 import Connection from "./Connection";
 import "./style.scss";
+
+function BlockField({ field, value, onChange }) {
+  const control = field.options ? (
+    <Select value={value} options={field.options} onChange={onChange} />
+  ) : (
+    <Input type={field.type} value={value} onInput={(event) => onChange(event.currentTarget.value)} />
+  );
+  return field.label ? <label>{field.label}{control}</label> : control;
+}
 
 export default function Block({
   type,
@@ -10,20 +21,21 @@ export default function Block({
   onClick,
   onRemove,
   onUpdate,
+  hasError = false,
   onOutputMouseDown = () => { },
   onInputMouseUp = () => { },
   id = "",
-  value,
-  pin,
+  ...contentProps
 }) {
-  const block = blocks[type];
-  const inputs = block.inputs;
-  const outputs = block.outputs;
-  const Content = block.content;
+  const block = blocks[type] || { label: type, inputs: contentProps.inputs, outputs: contentProps.outputs };
+  const shape = block.sockets ? block.sockets() : block;
+  const inputs = shape.inputs;
+  const outputs = shape.outputs;
+  const fields = block.fields;
 
   return (
     <div
-      className="block"
+      className={`block${hasError ? " has-error" : ""}`}
       style={{ ...(style || {}), "--block-color": block.color }}
       ref={forwardedRef}
       onClick={onClick}
@@ -48,13 +60,20 @@ export default function Block({
           </button>
         )}
       </div>
-      {Content && onUpdate && (
+      {fields?.length > 0 && onUpdate && (
         <div
-          className="block-content"
+          className="block-content block-fields"
           onMouseDown={(event) => event.stopPropagation()}
           onClick={(event) => event.stopPropagation()}
         >
-          <Content id={id} value={value} pin={pin} update={onUpdate} />
+          {fields.map((field) => (
+            <BlockField
+              key={field.name}
+              field={field}
+              value={contentProps[field.name] ?? field.defaultValue}
+              onChange={(value) => onUpdate({ [field.name]: value })}
+            />
+          ))}
         </div>
       )}
       <div className="container">
@@ -63,7 +82,6 @@ export default function Block({
             {Object.keys(inputs).map((input) => (
               <Connection
                 {...inputs[input]}
-                blockType={type}
                 name={input}
                 onMouseUp={(event) => onInputMouseUp(event, input)}
               />
@@ -75,7 +93,6 @@ export default function Block({
             {Object.keys(outputs).map((output) => (
               <Connection
                 {...outputs[output]}
-                blockType={type}
                 name={output}
                 onMouseDown={(event) => onOutputMouseDown(event, output)}
                 isOutput={true}

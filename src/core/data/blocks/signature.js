@@ -1,0 +1,55 @@
+import { signal } from "@preact/signals";
+
+const emptySignature = { inputs: {}, outputs: {} };
+export const signature = signal(emptySignature);
+
+export const defaultResult = { label: "Результат", type: "number" };
+
+export function setSignature(fn) {
+  signature.value = fn || emptySignature;
+}
+
+export function startSockets(fn = signature.value) {
+  return { inputs: {}, outputs: fn.inputs || {} };
+}
+
+export function endSockets(fn = signature.value) {
+  return { inputs: fn.outputs || {}, outputs: {} };
+}
+
+export function syncFunctionBlocks(fn) {
+  const blocks = fn.blocks || {};
+  const shapes = Object.fromEntries(Object.entries(blocks).flatMap(([id, block]) => {
+    if (block.type === "flow-functions-start") return [[id, startSockets(fn)]];
+    if (block.type === "flow-functions-end") return [[id, endSockets(fn)]];
+    return [];
+  }));
+  if (!Object.keys(shapes).length) return blocks;
+
+  return Object.fromEntries(Object.entries(blocks).map(([id, block]) => {
+    const shape = shapes[id] || block;
+    const inputs = Object.fromEntries(Object.entries(shape.inputs || {}).map(([name, socket]) => {
+      const current = block.inputs?.[name];
+      const source = current?.source;
+      const from = shapes[source?.id];
+      return [name, {
+        type: socket.type,
+        ...(source && current.type === socket.type && (!from || from.outputs[source.output]?.type === socket.type)
+          ? { source }
+          : {}),
+      }];
+    }));
+    const outputs = Object.fromEntries(Object.entries(shape.outputs || {}).map(([name, socket]) => {
+      const current = block.outputs?.[name];
+      const target = current?.target;
+      const to = shapes[target?.id];
+      return [name, {
+        type: socket.type,
+        target: target && current.type === socket.type && (!to || to.inputs[target.input]?.type === socket.type)
+          ? target
+          : null,
+      }];
+    }));
+    return [id, { ...block, inputs, outputs }];
+  }));
+}

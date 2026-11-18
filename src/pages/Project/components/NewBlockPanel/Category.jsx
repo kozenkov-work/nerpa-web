@@ -1,9 +1,8 @@
 import { useSignal } from "@preact/signals";
 
 import Block from "../Block";
-import blocksModel from "../../models/BlocksModel";
 
-export default function Category({ category }) {
+export default function Category({ category, onAdd }) {
   const isHidden = useSignal(category.label ? true : false);
   const childs = Object.keys(category)
     .map((name) => {
@@ -31,14 +30,9 @@ export default function Category({ category }) {
       <div className={`childs ${isHidden.value ? "hidden" : ""}`}>
         {childs.map((child) =>
           child.isCategory ? (
-            <Category category={child} />
+            <Category category={child} onAdd={onAdd} />
           ) : (
-            <Block
-              type={child.name}
-              onClick={() => {
-                blocksModel.create(child.name);
-              }}
-            ></Block>
+            <Block type={child.name} onClick={() => onAdd(child.name)} />
           ),
         )}
       </div>

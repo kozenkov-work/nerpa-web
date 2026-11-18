@@ -1,0 +1,86 @@
+.notifications {
+  position: fixed;
+  z-index: 6000;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(384px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.notice {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 12px 14px 16px;
+  border-radius: 12px;
+  background: var(--notice-background, var(--background));
+  border: 1px solid var(--notice-border, color-mix(in srgb, var(--foreground) 10%, transparent));
+  color: var(--notice-foreground, var(--foreground));
+  box-shadow: 0 12px 28px var(--shadow);
+  animation: notice-in 0.24s ease-out;
+
+  &.error {
+    --notice-background: #391c23;
+    --notice-border: #b95d67;
+    --notice-foreground: #ffe9eb;
+    overflow-wrap: anywhere;
+  }
+
+  .body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .description {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: color-mix(in srgb, var(--notice-foreground, var(--foreground)) 80%, transparent);
+  }
+
+  .close {
+    appearance: none;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: color-mix(in srgb, var(--notice-foreground, var(--foreground)) 80%, transparent);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--notice-foreground, var(--foreground)) 8%, transparent);
+      color: var(--notice-foreground, var(--foreground));
+    }
+  }
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

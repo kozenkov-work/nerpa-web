@@ -7,6 +7,7 @@ export function useResizing({
   onResize,
   onClear,
   eventProperty,
+  getScale = () => 1,
   minValue,
   maxValue,
   cursor,
@@ -21,7 +22,7 @@ export function useResizing({
       const resize = (e) => {
         e.preventDefault();
 
-        const newValue = signal.value + (e[eventProperty] - prevValue);
+        const newValue = signal.value + (e[eventProperty] - prevValue) / getScale();
         prevValue = e[eventProperty]
 
         if (minValue && newValue < minValue) return;

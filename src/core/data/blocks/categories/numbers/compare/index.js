@@ -1,7 +1,7 @@
-import { blockColors } from "@/core/data/colors";
-import eq from "./eq";
-import gt from "./gt";
-import lt from "./lt";
+import { blockColors } from "../../../../colors.js";
+import eq from "./eq.js";
+import gt from "./gt.js";
+import lt from "./lt.js";
 
 export default {
   isCategory: true,

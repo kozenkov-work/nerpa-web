@@ -9,21 +9,25 @@ import blocksModel from "../../models/BlocksModel";
 import Wires from "./Wires";
 import wiresModel from "../../models/WiresModel";
 import Grid from "./Grid";
-import { view } from "./view";
+import { view, zoomAt } from "./view";
 
-export default function Playground() {
-  const playgroundRef = useRef(null);
+export default function Playground({ playgroundRef }) {
   const drag = useRef(null);
-  const offset = view.value;
+  const { x, y, scale } = view.value;
+  const transform = `translate(${x}px, ${y}px) scale(${scale})`;
 
   useEffect(() => {
     const element = playgroundRef.current;
     const onWheel = (event) => {
       event.preventDefault();
-      view.value = {
-        x: view.value.x - event.deltaX,
-        y: view.value.y - event.deltaY,
-      };
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1;
+      const rect = element.getBoundingClientRect();
+      view.value = zoomAt(
+        view.value,
+        event.clientX - rect.left,
+        event.clientY - rect.top,
+        event.deltaY * unit,
+      );
     };
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => element.removeEventListener("wheel", onWheel);
@@ -34,22 +38,20 @@ export default function Playground() {
 
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = {
-      x: event.clientX,
-      y: event.clientY,
-      originX: view.value.x,
-      originY: view.value.y,
-    };
+    drag.current = { x: event.clientX, y: event.clientY };
   }
 
   function onPointerMove(event) {
     const current = drag.current;
     if (!current) return;
 
+    const camera = view.value;
     view.value = {
-      x: current.originX + event.clientX - current.x,
-      y: current.originY + event.clientY - current.y,
+      ...camera,
+      x: camera.x + event.clientX - current.x,
+      y: camera.y + event.clientY - current.y,
     };
+    drag.current = { x: event.clientX, y: event.clientY };
   }
 
   function onPointerUp() {
@@ -69,14 +71,14 @@ export default function Playground() {
     >
       <div
         className="world world-grid"
-        style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
+        style={{ transform }}
       >
         <Grid />
       </div>
       <Wires />
       <div
         className="world world-blocks"
-        style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
+        style={{ transform }}
       >
         <For
           each={computed(() =>

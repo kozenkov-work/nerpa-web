@@ -5,6 +5,7 @@ import { Header } from './components/Header.jsx';
 import { Home } from './pages/Home/index.jsx';
 import { Project } from './pages/Project/index.jsx';
 import { NotFound } from './pages/_404.jsx';
+import { Notifications } from './shared/components/ui/Notification';
 import './style.scss';
 
 export function App() {
@@ -16,6 +17,7 @@ export function App() {
 					<Route path="/project/:id" component={Project} />
 					<Route default component={NotFound} />
 				</Router>
+				<Notifications />
 			</main>
 		</LocationProvider>
 	);

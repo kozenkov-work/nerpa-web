@@ -1,5 +1,5 @@
-import { blockColors } from "@/core/data/colors";
-import plus from "./plus";
+import { blockColors } from "../../../../colors.js";
+import plus from "./plus.js";
 
 export default {
   isCategory: true,

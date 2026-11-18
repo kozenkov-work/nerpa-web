@@ -1,7 +1,7 @@
-import { blockColors } from "@/core/data/colors";
-import and from "./and";
-import or from "./or";
-import not from "./not";
+import { blockColors } from "../../../colors.js";
+import and from "./and.js";
+import or from "./or.js";
+import not from "./not.js";
 
 export default {
   isCategory: true,

@@ -4,7 +4,7 @@
   overflow: hidden;
   display: grid;
   grid-template-columns: auto 1fr;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
 
   > .panel-wrapper {
     position: relative;
@@ -17,13 +17,22 @@
     min-height: 0;
   }
 
-  > .toolbar {
+  > .project-toolbar {
     grid-area: 1 / 2 / 2 / 3;
-    z-index: 5;
+    padding-top: 14px;
+  }
+
+  > .project-workspace {
+    grid-area: 2 / 2 / 3 / 3;
+    pointer-events: none;
+  }
+
+  > .playground-toolbar {
+    grid-area: 3 / 2 / 4 / 3;
   }
 
   > .function-tabs {
-    grid-area: 3 / 2 / 4 / 3;
+    grid-area: 4 / 2 / 5 / 3;
   }
 
   &.missing {
@@ -35,21 +44,28 @@
 }
 
 .toolbar {
+  z-index: 5;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 8px;
-  padding: 14px 14px 0 0;
+  padding-right: 14px;
   pointer-events: none;
 
-  a,
-  button {
+  > a,
+  > button {
+    box-sizing: border-box;
     pointer-events: auto;
     appearance: none;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 38px;
     height: 38px;
     margin: 0;
-    padding: 0 14px;
+    padding: 0 9px;
     border-radius: 12px;
     background: var(--background);
     border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
@@ -64,6 +80,12 @@
     &:hover {
       color: var(--foreground);
       background: color-mix(in srgb, var(--background) 82%, var(--foreground));
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+      pointer-events: none;
     }
   }
 }

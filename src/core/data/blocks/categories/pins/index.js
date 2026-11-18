@@ -1,7 +1,7 @@
-import { blockColors } from "@/core/data/colors";
-import digitalRead from "./digitalRead";
-import digitalWrite from "./digitalWrite";
-import pinMode from "./pinMode";
+import { blockColors } from "../../../colors.js";
+import digitalRead from "./digitalRead.js";
+import digitalWrite from "./digitalWrite.js";
+import pinMode from "./pinMode.js";
 
 export default {
   isCategory: true,

@@ -1,0 +1,32 @@
+.error-location {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #aeb3bc;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+
+  > li {
+    min-width: 0;
+  }
+
+  > li + li::before {
+    content: ">";
+    margin-inline-end: 6px;
+  }
+
+  button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}

@@ -1,5 +1,5 @@
-import { blockColors } from "@/core/data/colors";
-import eq from "./eq";
+import { blockColors } from "../../../../colors.js";
+import eq from "./eq.js";
 
 export default {
   isCategory: true,

@@ -1,8 +1,8 @@
-import { blockColors } from "@/core/data/colors";
-import plus from "./plus";
-import minus from "./minus";
-import multiply from "./multiply";
-import divide from "./divide";
+import { blockColors } from "../../../../colors.js";
+import plus from "./plus.js";
+import minus from "./minus.js";
+import multiply from "./multiply.js";
+import divide from "./divide.js";
 
 export default {
   isCategory: true,

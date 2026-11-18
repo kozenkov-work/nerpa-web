@@ -1,4 +1,4 @@
-import { blockColors } from "@/core/data/colors";
+import { blockColors } from "../../../../colors.js";
 
 export default {
   label: "Конец цикла",

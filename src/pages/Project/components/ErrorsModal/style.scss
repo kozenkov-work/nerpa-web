@@ -1,0 +1,87 @@
+.error-log-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.error-log-empty {
+  margin: 0;
+  color: color-mix(in srgb, var(--foreground) 72%, transparent);
+}
+
+.error-log-actions button,
+.error-log .remove-error {
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
+}
+
+.error-log-actions button {
+  min-height: 34px;
+  padding-inline: 10px;
+  border-color: color-mix(in srgb, var(--foreground) 14%, transparent);
+  font-size: 13px;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+    background: transparent;
+  }
+}
+
+.error-log {
+  display: grid;
+  gap: 6px;
+  max-height: min(55vh, 440px);
+  overflow: auto;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.45;
+
+  > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 8px;
+    padding: 10px 8px 10px 12px;
+    border-radius: 8px;
+    background: var(--background-dark);
+  }
+
+  .error-message {
+    margin: 0;
+  }
+
+  .remove-error {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .error-details {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin-top: 6px;
+    color: color-mix(in srgb, var(--foreground) 68%, transparent);
+
+    time {
+      margin-inline-start: auto;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}

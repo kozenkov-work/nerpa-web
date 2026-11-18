@@ -1,4 +1,4 @@
-import { blockColors } from "@/core/data/colors";
+import { blockColors } from "../../../colors.js";
 
 export default {
   label: "Не",
@@ -16,7 +16,7 @@ export default {
     },
   },
   build: ({ linesBuilder, block, lineBuilder, mathOps }) => {
-    const valueLines = linesBuilder(block.inputs.value.source.id);
+    const valueLines = linesBuilder(block.inputs.value.source);
 
     return [...valueLines, lineBuilder().instruction("MATH").arg(mathOps.not).line];
   },

@@ -4,9 +4,25 @@ import blocksModel from "./BlocksModel";
 
 const WiresModel = createModel(() => {
   const wires = signal([]);
+  const tempWire = signal(null);
+
+  function getOutputRect(fromId, outputName) {
+    return document.querySelector(
+      `#block-${fromId} .outputs .connection#connection-${outputName} .circle`,
+    )?.getBoundingClientRect();
+  }
+
+  function centerInPlayground(rect, playgroundRect) {
+    return {
+      x: rect.left + rect.width / 2 - playgroundRect.left,
+      y: rect.top + rect.height / 2 - playgroundRect.top,
+    };
+  }
 
   function measure() {
     const blocks = blocksModel.blocks.value;
+    const playgroundRect = document.querySelector(".playground")?.getBoundingClientRect();
+    if (!playgroundRect) return;
 
     wires.value = Object.keys(blocks)
       .reduce((wires, fromId) => {
@@ -19,39 +35,31 @@ const WiresModel = createModel(() => {
 
             if (!target?.id) return null;
 
-            const fromRect = document
-              .querySelector(
-                `#block-${fromId} .outputs .connection#${outputName} .circle`,
-              )
-              ?.getBoundingClientRect();
+            const fromRect = getOutputRect(fromId, outputName);
             const toRect = document
               .querySelector(
-                `#block-${target.id} .inputs .connection#${target.input} .circle`,
+                `#block-${target.id} .inputs .connection#connection-${target.input} .circle`,
               )
-              .getBoundingClientRect();
-            const playgroundRect = document
-              .querySelector(".playground")
-              .getBoundingClientRect();
+              ?.getBoundingClientRect();
+            if (!fromRect || !toRect) return null;
 
             return {
               id: `${fromId} ${target.id}`,
               type: blocks[fromId].outputs[outputName].type,
-              from: {
-                x: fromRect.left + fromRect.width / 2 - playgroundRect.left,
-                y: fromRect.top + fromRect.height / 2 - playgroundRect.top,
-              },
-              to: {
-                x: toRect.left + toRect.width / 2 - playgroundRect.left,
-                y: toRect.top + toRect.height / 2 - playgroundRect.top,
-              },
+              from: centerInPlayground(fromRect, playgroundRect),
+              to: centerInPlayground(toRect, playgroundRect),
             };
           }),
         ];
       }, [])
       .filter((wire) => !!wire);
-  }
 
-  const tempWire = signal(null);
+    const active = tempWire.value;
+    if (!active) return;
+
+    const rect = getOutputRect(active.fromId, active.outputName);
+    tempWire.value = rect ? { ...active, from: centerInPlayground(rect, playgroundRect) } : null;
+  }
 
   return {
     wires,
@@ -60,29 +68,20 @@ const WiresModel = createModel(() => {
     onWiringStarted(event, fromId, outputName) {
       event.preventDefault();
 
-      blocksModel.connect(fromId, outputName, null, null);
-
       const playgroundRect = document
         .querySelector(".playground")
         .getBoundingClientRect();
       const rect = event.currentTarget
         .querySelector(".circle")
         .getBoundingClientRect();
-      const x = rect.left + rect.width / 2 - playgroundRect.left;
-      const y = rect.top + rect.height / 2 - playgroundRect.top;
+      const point = centerInPlayground(rect, playgroundRect);
 
       tempWire.value = {
         fromId,
         outputName,
         type: blocksModel.blocks.value[fromId].outputs[outputName].type,
-        to: {
-          x,
-          y,
-        },
-        from: {
-          x,
-          y,
-        },
+        to: point,
+        from: point,
       };
     },
     onWiringEnded(event, toId, inputName) {
@@ -91,6 +90,7 @@ const WiresModel = createModel(() => {
       event.preventDefault();
 
       if (!toId) {
+        blocksModel.connect(tempWire.value.fromId, tempWire.value.outputName, null, null);
         tempWire.value = null;
         return;
       }

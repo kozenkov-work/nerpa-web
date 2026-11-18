@@ -23,6 +23,11 @@
     position: absolute;
     z-index: 2000;
     cursor: grab;
+
+    &.has-error {
+      outline: 3px solid #ff7979;
+      z-index: 2001;
+    }
   }
 
   .wire {

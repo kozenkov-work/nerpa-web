@@ -18,6 +18,7 @@ export default function Modal({ title, onClose, children }) {
         className="dialog"
         role="dialog"
         aria-modal="true"
+        aria-label={title}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="header">

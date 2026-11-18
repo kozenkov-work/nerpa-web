@@ -1,9 +1,13 @@
-export function binaryBuilder(lines) {
+export function binaryBuilder(lines, aliases = {}) {
   const labels = {};
 
   lines.forEach((line, index) => {
     labels[line.id] = index;
   });
+
+  for (const [alias, lineId] of Object.entries(aliases)) {
+    labels[alias] = labels[lineId];
+  }
 
   return lines
     .map((line, index) => {

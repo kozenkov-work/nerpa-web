@@ -1,5 +1,4 @@
-import { blockColors } from "@/core/data/colors";
-import Select from "@/shared/components/ui/Select";
+import { blockColors } from "../../../colors.js";
 
 export default {
   label: "Логическое",
@@ -11,16 +10,10 @@ export default {
       label: "Значение",
     },
   },
-  content: ({ value, update }) => (
-    <Select
-      value={Boolean(value)}
-      options={[
-        { value: true, label: "Истинно" },
-        { value: false, label: "Ложно" },
-      ]}
-      onChange={(next) => update?.({ value: next })}
-    />
-  ),
+  fields: [{ name: "value", defaultValue: false, options: [
+    { value: true, label: "Истинно" },
+    { value: false, label: "Ложно" },
+  ] }],
   fabric: (block) => {
     return { ...block, value: false };
   },

@@ -1,4 +1,4 @@
-import { blockColors } from "@/core/data/colors";
+import { blockColors } from "../../../../colors.js";
 
 export default {
   label: "Пока",
@@ -17,6 +17,7 @@ export default {
     start: {
       type: "flow",
       label: "Начало тела",
+      optional: true,
     },
     after: {
       type: "flow",
@@ -24,11 +25,14 @@ export default {
     },
   },
   build: ({ linesBuilder, block, lineBuilder }) => {
-    const conditionLines = linesBuilder(block.inputs.condition.source.id);
+    const conditionLines = linesBuilder(block.inputs.condition.source);
     const bodyLines = block.outputs.start.target
       ? linesBuilder(block.outputs.start.target.id)
       : [];
     const afterLines = linesBuilder(block.outputs.after.target.id);
+    if (!afterLines.length) {
+      afterLines.push(lineBuilder().instruction("CONST").arg(0).arg(0).line, lineBuilder().instruction("POP").line);
+    }
 
     return [
       ...conditionLines,

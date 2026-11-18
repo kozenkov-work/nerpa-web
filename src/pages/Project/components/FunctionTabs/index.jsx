@@ -1,33 +1,113 @@
 import { useSignal } from "@preact/signals";
+import { useLayoutEffect, useRef } from "preact/hooks";
 
 import Modal from "@/shared/components/ui/Modal";
 import { connectionsColors } from "@/core/data/colors";
+import { defaultResult } from "@/core/data/blocks/signature";
 import functionsModel from "../../models/FunctionsModel";
+import projectsModel from "../../models/ProjectsModel";
+import { hasActiveError } from "../../models/ErrorsModel";
 import "./style.scss";
 
 const socketTypes = [
   ["number", "Число"],
   ["string", "Строка"],
   ["boolean", "Логическое"],
-  ["flow", "Поток"],
 ];
 
 function socketsObject(list) {
   return Object.fromEntries(list.map((item) => [item.id, { label: item.label, type: item.type }]));
 }
 
+function SocketField({ item, isOutput = false, editing, picking, update }) {
+  const field = useRef(null);
+  const isEditing = editing.value === item.id;
+  useLayoutEffect(() => {
+    if (!isEditing) return;
+    field.current.focus();
+    field.current.select();
+  }, [isEditing]);
+
+  function finishEdit(value) {
+    const label = value.trim();
+    if (label && label !== item.label) update({ label });
+    editing.value = null;
+  }
+
+  const typeButton = (
+    <button
+      type="button"
+      className="circle"
+      aria-label={`Тип: ${item.label}`}
+      aria-expanded={picking.value === item.id}
+      style={{ backgroundColor: connectionsColors[item.type] }}
+      onClick={() => {
+        picking.value = picking.value === item.id ? null : item.id;
+      }}
+    />
+  );
+
+  return (
+    <div className="socket">
+      {!isOutput && typeButton}
+      {isEditing ? (
+        <input
+          ref={field}
+          defaultValue={item.label}
+          onBlur={(event) => finishEdit(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              finishEdit(event.currentTarget.value);
+            }
+          }}
+        />
+      ) : (
+        <button
+          type="button"
+          className="socket-name"
+          onClick={() => {
+            editing.value = item.id;
+            picking.value = null;
+          }}
+        >
+          {item.label}
+        </button>
+      )}
+      {isOutput && typeButton}
+      {picking.value === item.id && (
+        <div className="types">
+          {socketTypes.map(([type, label]) => (
+            <button
+              key={type}
+              type="button"
+              onClick={() => {
+                update({ type });
+                picking.value = null;
+              }}
+            >
+              <span className="dot" style={{ backgroundColor: connectionsColors[type] }} />
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function FunctionTabs() {
   const open = useSignal(false);
   const name = useSignal("");
   const inputs = useSignal([]);
-  const outputs = useSignal([]);
+  const result = useSignal(defaultResult);
   const editing = useSignal(null);
   const picking = useSignal(null);
 
   function openCreate() {
     name.value = `Функция ${functionsModel.functions.value.length + 1}`;
     inputs.value = [];
-    outputs.value = [];
+    result.value = defaultResult;
     editing.value = null;
     picking.value = null;
     open.value = true;
@@ -36,25 +116,23 @@ export default function FunctionTabs() {
   function create() {
     const nextName = name.value.trim();
     if (!nextName) return;
-    functionsModel.create(nextName, socketsObject(inputs.value), socketsObject(outputs.value));
+    functionsModel.create(nextName, socketsObject(inputs.value), result.value);
     open.value = false;
   }
 
-  function addSocket(side) {
-    const list = side === "inputs" ? inputs : outputs;
-    list.value = [
-      ...list.value,
+  function addSocket() {
+    inputs.value = [
+      ...inputs.value,
       {
-        id: crypto.randomUUID(),
-        label: side === "inputs" ? `Вход ${list.value.length + 1}` : `Выход ${list.value.length + 1}`,
+        id: `input-${crypto.randomUUID()}`,
+        label: `Вход ${inputs.value.length + 1}`,
         type: "number",
       },
     ];
   }
 
-  function updateSocket(side, id, patch) {
-    const list = side === "inputs" ? inputs : outputs;
-    list.value = list.value.map((item) => (item.id === id ? { ...item, ...patch } : item));
+  function updateInput(id, patch) {
+    inputs.value = inputs.value.map((item) => (item.id === id ? { ...item, ...patch } : item));
   }
 
   return (
@@ -63,7 +141,8 @@ export default function FunctionTabs() {
         <button
           key={fn.id}
           type="button"
-          className={fn.id === functionsModel.activeId.value ? "tab active" : "tab"}
+          className={["tab", fn.id === functionsModel.activeId.value && "active",
+            hasActiveError(projectsModel.currentId.value, fn.id) && "has-error"].filter(Boolean).join(" ")}
           onClick={() => functionsModel.select(fn.id)}
         >
           {fn.name}
@@ -99,91 +178,35 @@ export default function FunctionTabs() {
                 }
               }}
             >
-              {[["inputs", "Входы", inputs.value], ["outputs", "Выходы", outputs.value]].map(([side, title, list]) => (
-                <div key={side} className={`column ${side}`}>
-                  <div className="title">{title}</div>
-                  <div className="list">
-                    {list.map((item) => (
-                      <div key={item.id} className="socket">
-                        {side === "inputs" && (
-                          <button
-                            type="button"
-                            className="circle"
-                            style={{ backgroundColor: connectionsColors[item.type] }}
-                            onClick={() => {
-                              picking.value = picking.value === item.id ? null : item.id;
-                            }}
-                          />
-                        )}
-                        {editing.value === item.id ? (
-                          <input
-                            defaultValue={item.label}
-                            ref={(element) => {
-                              if (!element) return;
-                              requestAnimationFrame(() => {
-                                element.focus();
-                                element.select();
-                              });
-                            }}
-                            onBlur={(event) => {
-                              const next = event.currentTarget.value.trim();
-                              updateSocket(side, item.id, { label: next || item.label });
-                              editing.value = null;
-                            }}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter") {
-                                event.preventDefault();
-                                event.currentTarget.blur();
-                              }
-                            }}
-                          />
-                        ) : (
-                          <button
-                            type="button"
-                            className="socket-name"
-                            onClick={() => {
-                              editing.value = item.id;
-                              picking.value = null;
-                            }}
-                          >
-                            {item.label}
-                          </button>
-                        )}
-                        {side === "outputs" && (
-                          <button
-                            type="button"
-                            className="circle"
-                            style={{ backgroundColor: connectionsColors[item.type] }}
-                            onClick={() => {
-                              picking.value = picking.value === item.id ? null : item.id;
-                            }}
-                          />
-                        )}
-                        {picking.value === item.id && (
-                          <div className="types">
-                            {socketTypes.map(([type, label]) => (
-                              <button
-                                key={type}
-                                type="button"
-                                onClick={() => {
-                                  updateSocket(side, item.id, { type });
-                                  picking.value = null;
-                                }}
-                              >
-                                <span className="dot" style={{ backgroundColor: connectionsColors[type] }} />
-                                {label}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  <button type="button" className="add-socket" onClick={() => addSocket(side)}>
-                    +
-                  </button>
+              <div className="column inputs">
+                <div className="title">Входы</div>
+                <div className="list">
+                  {inputs.value.map((item) => (
+                    <SocketField
+                      key={item.id}
+                      item={item}
+                      editing={editing}
+                      picking={picking}
+                      update={(patch) => updateInput(item.id, patch)}
+                    />
+                  ))}
                 </div>
-              ))}
+                <button type="button" className="add-socket" onClick={addSocket}>
+                  +
+                </button>
+              </div>
+              <div className="column outputs">
+                <div className="title">Выход</div>
+                <div className="list">
+                  <SocketField
+                    item={{ id: "result", ...result.value }}
+                    isOutput
+                    editing={editing}
+                    picking={picking}
+                    update={(patch) => { result.value = { ...result.value, ...patch }; }}
+                  />
+                </div>
+              </div>
             </div>
             <button className="submit" type="submit" disabled={!name.value.trim()}>
               Создать

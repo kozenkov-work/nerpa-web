@@ -1,7 +1,8 @@
-import { blockColors } from "@/core/data/colors";
-import conditions from "./conditions";
-import functions from "./functions";
-import loops from "./loops";
+import { blockColors } from "../../../colors.js";
+import conditions from "./conditions/index.js";
+import functions from "./functions/index.js";
+import loops from "./loops/index.js";
+import debugPrint from "./debugPrint.js";
 
 export default {
   isCategory: true,
@@ -9,5 +10,6 @@ export default {
   color: blockColors.flow,
   conditions,
   loops,
-  functions
+  functions,
+  debugPrint,
 }

@@ -1,9 +1,9 @@
-import flow from "./flow";
-import pins from "./pins";
-import consts from "./consts";
-import numbers from "./numbers";
-import strings from "./strings";
-import booleans from "./booleans";
+import flow from "./flow/index.js";
+import pins from "./pins/index.js";
+import consts from "./consts/index.js";
+import numbers from "./numbers/index.js";
+import strings from "./strings/index.js";
+import booleans from "./booleans/index.js";
 
 export default {
   isCategory: true,

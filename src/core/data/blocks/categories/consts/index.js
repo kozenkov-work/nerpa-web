@@ -1,6 +1,6 @@
-import boolean from "./boolean";
-import number from "./number";
-import string from "./string";
+import boolean from "./boolean.js";
+import number from "./number.js";
+import string from "./string.js";
 
 export default {
   isCategory: true,

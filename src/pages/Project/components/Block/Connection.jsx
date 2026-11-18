@@ -1,10 +1,9 @@
-import { blocks } from "@/core/data/blocks/index";
 import { connectionsColors } from "@/core/data/colors";
 
 export default function Connection({
   type,
-  blockType,
   name,
+  label,
   isOutput,
   forwardedRef,
   onMouseDown = () => { },
@@ -16,7 +15,7 @@ export default function Connection({
       ref={forwardedRef || (() => { })}
       onMouseDown={onMouseDown}
       onMouseUp={onMouseUp}
-      id={name}
+      id={`connection-${name}`}
     >
       {!isOutput && (
         <div
@@ -24,11 +23,7 @@ export default function Connection({
           style={{ backgroundColor: connectionsColors[type] }}
         ></div>
       )}
-      <div className="label">
-        {isOutput
-          ? blocks[blockType].outputs[name].label
-          : blocks[blockType].inputs[name].label}
-      </div>
+      <div className="label">{label}</div>
       {isOutput && (
         <div
           className="circle"

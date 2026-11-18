@@ -1,4 +1,4 @@
-import { blockColors } from "@/core/data/colors";
+import { blockColors } from "../../../../colors.js";
 
 export default {
   label: "Если",
@@ -17,14 +17,16 @@ export default {
     then: {
       type: "flow",
       label: "Тогда",
+      optional: true,
     },
     else: {
       type: "flow",
       label: "Иначе",
+      optional: true,
     },
   },
   build: ({ linesBuilder, block, lineBuilder }) => {
-    const conditionLines = linesBuilder(block.inputs.condition.source.id);
+    const conditionLines = linesBuilder(block.inputs.condition.source);
     const thenLines = block.outputs.then.target
       ? linesBuilder(block.outputs.then.target.id)
       : [];

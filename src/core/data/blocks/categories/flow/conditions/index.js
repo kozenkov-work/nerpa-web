@@ -1,5 +1,5 @@
-import { blockColors } from "@/core/data/colors";
-import ifThen from "./ifThen";
+import { blockColors } from "../../../../colors.js";
+import ifThen from "./ifThen.js";
 
 export default {
   isCategory: true,

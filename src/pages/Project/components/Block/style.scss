@@ -60,6 +60,17 @@
     overflow: hidden;
   }
 
+  .block-fields {
+    display: grid;
+    gap: 6px;
+
+    label {
+      display: grid;
+      gap: 3px;
+      font-size: 11px;
+    }
+  }
+
   .container {
     display: flex;
     flex-direction: row;
