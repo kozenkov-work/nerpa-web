@@ -23,7 +23,7 @@ export default {
   fabric: (block) => {
     return { ...block, pin: 0 };
   },
-  build: ({ linesBuilder, block, lineBuilder, hostCalls }) => {
+  build: ({ linesBuilder, block, lineBuilder, hostCalls, hostCall = "digital_write" }) => {
     const pin = Number(block.pin) || 0;
     const valueLines = linesBuilder(block.inputs.value.source);
     const nextLines = linesBuilder(block.outputs.next.target.id);
@@ -31,7 +31,8 @@ export default {
     return [
       lineBuilder().instruction("CONST").arg(0).arg(pin).line,
       ...valueLines,
-      lineBuilder().instruction("HOST").arg(hostCalls.digital_write).line,
+      lineBuilder().instruction("HOST").arg(hostCalls[hostCall]).line,
+      lineBuilder().instruction("POP").line,
       ...nextLines,
     ];
   }

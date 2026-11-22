@@ -1,0 +1,95 @@
+.modal:has(.program-preview) .dialog {
+  width: min(640px, 100%);
+}
+
+.program-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .code {
+    max-height: min(420px, 60vh);
+    overflow: auto;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--background-dark);
+    color: var(--foreground);
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    user-select: text;
+
+    .line {
+      min-height: 1.55em;
+      white-space: pre;
+    }
+
+    .section {
+      color: #93a9bb;
+      font-weight: 600;
+    }
+
+    .num {
+      color: color-mix(in srgb, var(--foreground) 45%, transparent);
+    }
+
+    .op {
+      color: #4aa3e6;
+    }
+
+    .string {
+      color: #3dbe8b;
+    }
+  }
+
+  .program-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .program-actions button {
+    height: 36px;
+    margin: 0;
+    padding: 0 16px;
+    border: none;
+    border-radius: 10px;
+    background: var(--background-light);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:enabled:hover {
+      background: color-mix(in srgb, var(--background-light) 78%, var(--foreground));
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+  }
+
+  .emulator-log {
+    min-height: 160px;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .emulator-input {
+    align-items: center;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input {
+      width: 5em;
+    }
+  }
+}

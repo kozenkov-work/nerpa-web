@@ -8,6 +8,8 @@
 		"test": "node --test test/*.test.js"
 	},
 	"dependencies": {
+		"@lezer/highlight": "1.2.5",
+		"@lezer/python": "1.1.19",
 		"@preact/signals": "^2.10.0",
 		"preact": "^10.29.7",
 		"preact-iso": "^2.12.0"

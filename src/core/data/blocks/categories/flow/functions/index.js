@@ -20,7 +20,10 @@ export default {
     sockets: endSockets,
     build: ({ block, linesBuilder, lineBuilder }) => {
       const result = Object.values(block.inputs).find((input) => input.type !== "flow");
-      if (!result) return [lineBuilder().instruction("RET").line];
+      if (!result) return [
+        lineBuilder().instruction("CONST").arg(3).arg(0).line,
+        lineBuilder().instruction("RET").line,
+      ];
       if (!result.source) return [];
 
       return [...linesBuilder(result.source), lineBuilder().instruction("RET").line];

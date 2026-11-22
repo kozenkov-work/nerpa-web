@@ -9,8 +9,8 @@ export default {
   outputs: {
     result: { type: "string", label: "Строка" },
   },
-  build: ({ linesBuilder, block, lineBuilder }) => [
+  build: ({ linesBuilder, block, lineBuilder, mathOps }) => [
     ...linesBuilder(block.inputs.value.source),
-    lineBuilder().instruction("NUM_TO_STRING").line,
+    lineBuilder().instruction("MATH").arg(mathOps.numberToString).line,
   ],
 };

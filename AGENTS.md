@@ -16,14 +16,14 @@
 | --- | --- |
 | Маршруты `/` и `/project/:id` | `src/index.jsx` |
 | Главная, карточки и создание проекта | `src/pages/Home/{index.jsx,style.scss}`; сохранение — `ProjectsModel` |
-| Компоновка редактора и верхняя панель | `src/pages/Project/{index.jsx,style.scss}` |
-| Сохранение, встроенные функции, реестр блоков проекта | `src/pages/Project/models/ProjectsModel.js` |
-| Вкладки и создание функций | `src/pages/Project/components/FunctionTabs/index.jsx`, `src/pages/Project/models/FunctionsModel.js` |
-| Переменные: окно со списком и добавлением из верхней панели, типы, определения блоков | `src/pages/Project/components/VariableModal/`, `src/core/consts/valueTypes.js`, `src/core/data/blocks/variableCategory.js` |
-| Палитра и добавление блока | `src/pages/Project/components/NewBlockPanel/{index.jsx,Category.jsx}`; порядок корневых разделов задаёт `palette` в `NewBlockPanel`; `Project` ставит новый блок на 100 пикселей правее палитры и на 100 пикселей ниже верхней панели с учётом масштаба и смещения |
-| Вид блока, поля и порты | `src/pages/Project/components/Block/`; модель и перетаскивание на холсте — `models/BlocksModel.js` и `components/Playground/PlaygroundBlock.jsx` внутри страницы проекта |
-| Соединение и отрисовка проводов | `src/pages/Project/models/{BlocksModel,WiresModel}.js`, `src/pages/Project/components/Playground/Wires/` |
-| Сборка и окно с результатом | `src/core/{programBuilder,linesBuilder,lineBuilder,binaryBuilder}.js`, `src/pages/Project/components/ProgramModal/index.jsx` |
+| Компоновка редактора и верхняя панель | `src/pages/{BlocksEditor,PythonEditor}/{index.jsx,style.scss}`; кнопки — `src/shared/components/editor/ToolbarButton.jsx` |
+| Сохранение, встроенные функции, реестр блоков проекта | `src/models/ProjectsModel.js` |
+| Вкладки и создание функций | `src/pages/BlocksEditor/components/FunctionTabs/index.jsx`, `src/pages/BlocksEditor/models/FunctionsModel.js` |
+| Переменные: список, создание, редактирование и удаление из верхней панели; типы и определения блоков | `src/pages/BlocksEditor/components/VariableModal/`, `src/core/consts/valueTypes.js`, `src/core/data/blocks/variableCategory.js` |
+| Палитра и добавление блока | `src/pages/BlocksEditor/components/NewBlockPanel/{index.jsx,Category.jsx}`; порядок корневых разделов задаёт `palette` в `NewBlockPanel`; `Project` ставит новый блок на 100 пикселей правее палитры и на 100 пикселей ниже верхней панели с учётом масштаба и смещения |
+| Вид блока, поля и порты | `src/pages/BlocksEditor/components/Block/`; модель и перетаскивание на холсте — `models/BlocksModel.js` и `components/Playground/PlaygroundBlock.jsx` внутри страницы проекта |
+| Соединение и отрисовка проводов | `src/pages/BlocksEditor/models/{BlocksModel,WiresModel}.js`, `src/pages/BlocksEditor/components/Playground/Wires/` |
+| Сборка и окно с результатом | Блоки — `src/core/{programBuilder,linesBuilder,lineBuilder}.js`, Python — `src/core/python/{compile,syntax}.js`, формат VM — `src/core/{serializeProgram,binaryBuilder}.js`, общее окно и эмулятор — `src/shared/components/editor/ProgramModal/` |
 | Базовые цвета и элементы интерфейса | `src/styles/colors.scss`, `src/core/data/colors.js`, `src/shared/components/ui/` (`Input`, `Select`, `Modal`, `Notification`, `Icon`) |
 
 ## Как устроен редактор
@@ -34,7 +34,9 @@
 - `Icon` выбирает локальный SVG-компонент по `name`. Добавляй только используемые иконки из [Tabler Icons](https://github.com/tabler/tabler-icons); лицензия MIT лежит в `public/licenses/tabler-icons.txt`.
 - Соединение хранится с двух сторон: `outputs[port].target = { id, input }` и `inputs[port].source = { id, output }`. У выхода один `target`. При подключении и отключении обновляй обе стороны: провода и сборка читают граф по-разному.
 - Предсборочные проверки добавляй отдельными функциями в `src/core/programChecks.js`: `graphChecks` работают с графом, `executionChecks` — с уже проверенным графом. Блоки вне обхода функции дают ошибку `unreachable-block`; неиспользуемое «Начало функции» в пользовательской функции допустимо, а при отсутствующей границе выводится ошибка о ней без каскада. `createDiagnostic` из `src/core/diagnostics.js` отделяет `error` (код и сообщение) от `location` (путь из функции, блока и порта). `ProjectsModel.build` публикует диагностику сборки как `editor:error`; `ErrorsModel` хранит журнал проекта в памяти и держит подсветку до закрытия уведомления.
-- Команды графа проходят через `dispatch` в `src/pages/Project/domainBus.js`: синхронные проверки → запись → уведомление о результате. Вложенных команд нет. `undo.js` хранит один снимок до пользовательской команды; не предполагай, что это полноценная история или что она включает переменные проекта.
+- «Пока» и «Если» проверяются в `checkFlowBodies` из `src/core/programChecks.js`: тупик отмечается на конкретном выходе, а подключённое тело «Пока» должно заканчиваться блоком «Конец цикла». Ветки «Если» должны входить в одноимённые входы одного блока «Конец условия»; его выход `next` продолжает общий поток. Вложенные условия обходятся через собственный «Конец условия», а для сборки используется найденный проверкой идентификатор этого блока.
+- Команды графа проходят через `dispatch` в `src/pages/BlocksEditor/domainBus.js`: синхронные проверки → запись → уведомление о результате. Вложенных команд нет. `undo.js` хранит один снимок графа и переменных проекта до пользовательской команды; это не полноценная история.
+- Редактирование и удаление переменных в `FunctionsModel` работают со снимком всех функций. Переименование сохраняет UUID и связи, смена типа отключает несовместимые провода с обеих сторон, удаление убирает блоки чтения и записи, их позиции и провода.
 - `src/core/data/blocks/signature.js`: выходы «Начала функции» повторяют входы сигнатуры, входы «Конца функции» — её выходы. У `setup` и `loop` есть поток; пользовательские функции работают с данными и имеют ровно один результат. Не добавляй `next`/`prev` к пользовательским функциям автоматически. `syncFunctionBlocks` приводит сохранённые порты в соответствие с сигнатурой.
 
 ## Как добавить блок и где искать байткод

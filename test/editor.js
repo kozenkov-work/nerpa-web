@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import blocks from "../src/pages/Project/models/BlocksModel.js";
-import functions from "../src/pages/Project/models/FunctionsModel.js";
-import projects from "../src/pages/Project/models/ProjectsModel.js";
+import blocks from "../src/pages/BlocksEditor/models/BlocksModel.js";
+import functions from "../src/pages/BlocksEditor/models/FunctionsModel.js";
+import projects from "../src/models/ProjectsModel.js";
 
 export function editor() {
   const { id } = projects.create("Тестовый проект");

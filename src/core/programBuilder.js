@@ -1,14 +1,16 @@
-import { binaryBuilder } from "./binaryBuilder.js";
+import { serializeProgram } from "./serializeProgram.js";
 import { buildFunctionLines } from "./linesBuilder.js";
 import { syncFunctionBlocks } from "./data/blocks/signature.js";
+import { collectPins } from "./data/blocks/pinCategory.js";
 import { lineBuilder } from "./lineBuilder.js";
 import { valueTypes } from "./consts/valueTypes.js";
-import { validateProgram } from "./programChecks.js";
+import { analyzeProgram } from "./programChecks.js";
 import { ProgramValidationError } from "./diagnostics.js";
 
 export function buildProgram(functions = [], declaredVariables = []) {
   const prepared = functions.map((fn) => ({ ...fn, blocks: syncFunctionBlocks(fn) }));
-  const diagnostics = validateProgram(prepared, declaredVariables);
+  const pins = collectPins(prepared);
+  const { diagnostics, conditionEnds } = analyzeProgram(prepared, declaredVariables, pins);
   if (diagnostics.length) throw new ProgramValidationError(diagnostics);
 
   const strings = [];
@@ -22,9 +24,18 @@ export function buildProgram(functions = [], declaredVariables = []) {
     const parameters = Object.fromEntries(Object.entries(fn.inputs || {})
       .filter(([, socket]) => socket.type !== "flow")
       .map(([name, socket]) => [name, variables.push(valueTypes[socket.type]) - 1]));
-    const fnLines = buildFunctionLines(fn.blocks, strings, parameters, variableIds);
+    const callResults = new Map();
+    for (const [id, block] of Object.entries(fn.blocks)) {
+      if (!block.type.startsWith("my-") || block.outputs.next?.type !== "flow") continue;
+      const result = Object.values(block.outputs).find((port) => port.type !== "flow");
+      if (result) callResults.set(id, variables.push(valueTypes[result.type]) - 1);
+    }
+    const fnLines = buildFunctionLines(fn.blocks, strings, parameters, variableIds, conditionEnds.get(fn.id), pins, callResults);
     if (fn.fixed && fnLines.at(-1)?.instruction !== "RET") {
-      fnLines.push(lineBuilder().instruction("RET").line);
+      fnLines.push(
+        lineBuilder().instruction("CONST").arg(3).arg(0).line,
+        lineBuilder().instruction("RET").line,
+      );
     }
     if (!fnLines.length) continue;
 
@@ -33,19 +44,5 @@ export function buildProgram(functions = [], declaredVariables = []) {
     lines.push(...fnLines);
   }
 
-  const configRows = ["setup", "loop"].flatMap((id, index) =>
-    id in entries ? [`${index}:${entries[id]}`] : [],
-  );
-  const variableRows = variables.map((type, index) => `${index}:${type}`);
-  const stringRows = strings.map((value, index) => {
-    const text = String(value ?? "")
-      .replace(/\\/g, "\\\\")
-      .replace(/"/g, '\\"')
-      .replace(/\n/g, "\\n");
-    return `${index}:"${text}"`;
-  });
-  const code = binaryBuilder(lines, aliases);
-  const rows = ["*config", ...configRows, "", "*variables", ...variableRows, "", "*strings", ...stringRows, "", "*code"];
-  if (code) rows.push(code);
-  return rows.join("\n");
+  return serializeProgram({ lines, aliases, entries, variables, strings });
 }

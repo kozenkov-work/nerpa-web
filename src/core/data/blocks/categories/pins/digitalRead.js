@@ -14,11 +14,11 @@ export default {
   fabric: (block) => {
     return { ...block, pin: 0 };
   },
-  build: ({ lineBuilder, block, hostCalls }) => {
+  build: ({ lineBuilder, block, hostCalls, hostCall = "digital_read" }) => {
     const pin = Number(block.pin) || 0;
     return [
       lineBuilder().instruction("CONST").arg(0).arg(pin).line,
-      lineBuilder().instruction("HOST").arg(hostCalls.digital_read).line,
+      lineBuilder().instruction("HOST").arg(hostCalls[hostCall]).line,
     ];
   }
 };

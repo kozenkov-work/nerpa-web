@@ -1,8 +1,14 @@
 import AlertCircle from "./AlertCircle";
 import ArrowBackUp from "./ArrowBackUp";
+import Blocks from "./Blocks";
+import BrandPython from "./BrandPython";
 import Code from "./Code";
 import CurrentLocation from "./CurrentLocation";
+import Download from "./Download";
 import Home from "./Home";
+import Pencil from "./Pencil";
+import Trash from "./Trash";
+import Upload from "./Upload";
 import Variable from "./Variable";
 import ZoomIn from "./ZoomIn";
 import ZoomOut from "./ZoomOut";
@@ -11,9 +17,15 @@ import ZoomReset from "./ZoomReset";
 const icons = {
   "alert-circle": AlertCircle,
   "arrow-back-up": ArrowBackUp,
+  blocks: Blocks,
+  "brand-python": BrandPython,
   code: Code,
   "current-location": CurrentLocation,
+  download: Download,
   home: Home,
+  pencil: Pencil,
+  trash: Trash,
+  upload: Upload,
   variable: Variable,
   "zoom-in": ZoomIn,
   "zoom-out": ZoomOut,

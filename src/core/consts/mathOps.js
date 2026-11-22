@@ -7,4 +7,5 @@ export default {
   and: 5,
   or: 6,
   not: 7,
+  numberToString: 8,
 };

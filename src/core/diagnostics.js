@@ -1,8 +1,8 @@
 import { variableTypes } from "./consts/valueTypes.js";
-import { blocks } from "./data/blocks/index.js";
+import { getBlockDefinition } from "./data/blocks/index.js";
 
 export function blockShape(type, fn) {
-  const definition = Object.hasOwn(blocks, type) ? blocks[type] : null;
+  const definition = getBlockDefinition(type);
   return definition?.sockets ? { ...definition, ...definition.sockets(fn) } : definition;
 }
 

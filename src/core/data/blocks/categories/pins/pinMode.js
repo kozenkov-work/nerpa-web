@@ -1,5 +1,18 @@
 import { blockColors } from "../../../colors.js";
 
+const defaultMode = 1;
+const modeOptions = [
+  { value: 0, label: "Вход" },
+  { value: 1, label: "Выход" },
+  { value: 2, label: "Вход с подтяжкой к питанию" },
+  { value: 3, label: "Вход с подтяжкой к земле" },
+];
+
+export function normalizeMode(value) {
+  const mode = Number(value ?? defaultMode);
+  return modeOptions.some((option) => option.value === mode) ? mode : defaultMode;
+}
+
 export default {
   label: "Инициализация пина",
   color: blockColors.pin,
@@ -15,9 +28,13 @@ export default {
       label: "След"
     }
   },
-  fields: [{ name: "pin", type: "number", defaultValue: 0 }],
+  fields: [
+    { name: "name", label: "Имя", type: "text", defaultValue: "" },
+    { name: "pin", type: "number", defaultValue: 0 },
+    { name: "mode", label: "Режим", defaultValue: defaultMode, options: modeOptions, normalize: normalizeMode },
+  ],
   fabric: (block) => {
-    return { ...block, pin: 0 };
+    return { ...block, pin: 0, mode: defaultMode };
   },
   build: ({ linesBuilder, block, lineBuilder, hostCalls }) => {
     const pin = Number(block.pin) || 0;
@@ -25,7 +42,9 @@ export default {
 
     return [
       lineBuilder().instruction("CONST").arg(0).arg(pin).line,
+      lineBuilder().instruction("CONST").arg(0).arg(normalizeMode(block.mode)).line,
       lineBuilder().instruction("HOST").arg(hostCalls.pin_mode).line,
+      lineBuilder().instruction("POP").line,
       ...nextLines,
     ];
   },

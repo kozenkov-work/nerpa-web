@@ -4,16 +4,30 @@ const emptySignature = { inputs: {}, outputs: {} };
 export const signature = signal(emptySignature);
 
 export const defaultResult = { label: "Результат", type: "number" };
+export const flowInput = { label: "Пред", type: "flow" };
+export const flowOutput = { label: "След", type: "flow" };
+
+export function hasFunctionFlow(fn) {
+  return Boolean(fn.fixed || (fn.inputs?.prev?.type === "flow" && fn.outputs?.next?.type === "flow"));
+}
 
 export function setSignature(fn) {
   signature.value = fn || emptySignature;
 }
 
 export function startSockets(fn = signature.value) {
+  if (!fn.fixed && hasFunctionFlow(fn)) {
+    const { prev, ...inputs } = fn.inputs;
+    return { inputs: {}, outputs: { next: flowOutput, ...inputs } };
+  }
   return { inputs: {}, outputs: fn.inputs || {} };
 }
 
 export function endSockets(fn = signature.value) {
+  if (!fn.fixed && hasFunctionFlow(fn)) {
+    const { next, ...outputs } = fn.outputs;
+    return { inputs: { prev: flowInput, ...outputs }, outputs: {} };
+  }
   return { inputs: fn.outputs || {}, outputs: {} };
 }
 

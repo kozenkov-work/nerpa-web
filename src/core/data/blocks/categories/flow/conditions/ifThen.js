@@ -17,43 +17,29 @@ export default {
     then: {
       type: "flow",
       label: "Тогда",
-      optional: true,
     },
     else: {
       type: "flow",
       label: "Иначе",
-      optional: true,
     },
   },
-  build: ({ linesBuilder, block, lineBuilder }) => {
+  build: ({ linesBuilder, block, lineBuilder, conditionEnd }) => {
     const conditionLines = linesBuilder(block.inputs.condition.source);
-    const thenLines = block.outputs.then.target
-      ? linesBuilder(block.outputs.then.target.id)
-      : [];
-    const elseLines = block.outputs.else.target
-      ? linesBuilder(block.outputs.else.target.id)
-      : [];
-    const join = lineBuilder().instruction("CONST").arg(0).arg(0).line;
-    const drop = lineBuilder().instruction("POP").line;
-
-    if (!elseLines.length) {
-      return [
-        ...conditionLines,
-        lineBuilder().instruction("JMPF").labelArg(join.id).line,
-        ...thenLines,
-        join,
-        drop,
-      ];
+    const thenLines = linesBuilder(block.outputs.then.target.id, conditionEnd.id);
+    const elseLines = linesBuilder(block.outputs.else.target.id, conditionEnd.id);
+    const afterLines = linesBuilder(conditionEnd.next);
+    if (!afterLines.length) {
+      afterLines.push(lineBuilder().instruction("CONST").arg(0).arg(0).line, lineBuilder().instruction("POP").line);
     }
+    const afterId = afterLines[0].id;
 
     return [
       ...conditionLines,
-      lineBuilder().instruction("JMPF").labelArg(elseLines[0].id).line,
+      lineBuilder().instruction("JMPF").labelArg(elseLines[0]?.id ?? afterId).line,
       ...thenLines,
-      lineBuilder().instruction("JMP").labelArg(join.id).line,
+      ...(elseLines.length ? [lineBuilder().instruction("JMP").labelArg(afterId).line] : []),
       ...elseLines,
-      join,
-      drop,
+      ...afterLines,
     ];
   },
 };

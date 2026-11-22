@@ -1,0 +1,44 @@
+.project {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+
+  > .panel-wrapper {
+    position: relative;
+    grid-area: 1 / 1 / -1 / 2;
+    min-height: 0;
+  }
+
+  > .playground {
+    grid-area: 1 / 1 / -1 / -1;
+    min-height: 0;
+  }
+
+  > .project-toolbar {
+    grid-area: 1 / 2 / 2 / 3;
+    padding-top: 14px;
+  }
+
+  > .project-workspace {
+    grid-area: 2 / 2 / 3 / 3;
+    pointer-events: none;
+  }
+
+  > .playground-toolbar {
+    grid-area: 3 / 2 / 4 / 3;
+  }
+
+  > .function-tabs {
+    grid-area: 4 / 2 / 5 / 3;
+  }
+
+  &.missing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: color-mix(in srgb, var(--foreground) 72%, transparent);
+  }
+}
