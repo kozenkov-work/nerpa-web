@@ -13,9 +13,9 @@ function dismiss(id) {
   notice.onDismiss?.();
 }
 
-export function notify({ title, description, details, duration = 4500, tone, onDismiss }) {
+export function notify({ title, description, details, duration = 4500, tone, onDismiss, onActivate }) {
   const id = crypto.randomUUID();
-  notices.value = [{ id, title, description, details, duration, tone, onDismiss }, ...notices.value];
+  notices.value = [{ id, title, description, details, duration, tone, onDismiss, onActivate }, ...notices.value];
   return () => dismiss(id);
 }
 
@@ -57,7 +57,9 @@ function Notice({ notice }) {
       onMouseLeave={onMouseLeave}
     >
       <div className="body">
-        <div className="title">{notice.title}</div>
+        {notice.onActivate
+          ? <button type="button" className="title notice-action" onClick={notice.onActivate}>{notice.title}</button>
+          : <div className="title">{notice.title}</div>}
         {notice.description && <div className="description">{notice.description}</div>}
         {notice.details}
       </div>

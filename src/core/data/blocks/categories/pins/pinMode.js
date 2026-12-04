@@ -44,7 +44,6 @@ export default {
       lineBuilder().instruction("CONST").arg(0).arg(pin).line,
       lineBuilder().instruction("CONST").arg(0).arg(normalizeMode(block.mode)).line,
       lineBuilder().instruction("HOST").arg(hostCalls.pin_mode).line,
-      lineBuilder().instruction("POP").line,
       ...nextLines,
     ];
   },

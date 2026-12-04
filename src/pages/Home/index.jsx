@@ -10,6 +10,39 @@ import { BLOCKS_CODE, projectTypes } from "@/core/consts/projectTypes.js";
 import projectsModel from "../../models/ProjectsModel.js";
 import "./style.scss";
 
+const documentationCards = [
+  { href: "/docs/index.html", title: "Оглавление", icon: "book" },
+  { href: "/docs/projects/python/index.html", title: "Python в Нерпе", icon: "brand-python" },
+  { href: "/docs/projects/python/variables.html", title: "Переменные и типы", icon: "variable" },
+  { href: "/docs/projects/python/operators.html", title: "Выражения и операции", icon: "code" },
+  { href: "/docs/projects/python/strings.html", title: "Строки", icon: "book" },
+  { href: "/docs/projects/python/functions.html", title: "Функции и циклы", icon: "code" },
+  { href: "/docs/projects/python/builtins.html", title: "Встроенные функции", icon: "book" },
+];
+
+function CardSection({ id, title, heading: Heading, children }) {
+  const cards = useRef(null);
+
+  function scrollCards(event) {
+    if (event.ctrlKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    const row = cards.current;
+    const previous = row.scrollLeft;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? row.clientWidth : 1;
+    const distance = event.deltaY * unit * 0.4;
+    row.scrollLeft -= Math.sign(distance) * Math.max(1, Math.abs(distance));
+    if (row.scrollLeft !== previous) event.preventDefault();
+  }
+
+  return (
+    <section className="projects-section" aria-labelledby={id} onWheel={scrollCards}>
+      <div className="projects-heading">
+        <Heading id={id}>{title}</Heading>
+      </div>
+      <div className="project-cards" ref={cards}>{children}</div>
+    </section>
+  );
+}
+
 export function Home() {
   const { route } = useLocation();
   const creating = useSignal(false);
@@ -61,9 +94,7 @@ export function Home() {
 
   return (
     <div className="home">
-      <section className="projects-section" aria-labelledby="projects-title">
-        <h1 id="projects-title">Проекты</h1>
-        <div className="project-cards">
+      <CardSection id="projects-title" title="Проекты" heading="h1">
           {projectsModel.projects.value.map((project) => {
             const category = Object.hasOwn(projectTypes, project.type) ? projectTypes[project.type] : null;
             return (
@@ -86,9 +117,16 @@ export function Home() {
             <Icon name="upload" size={28} />
             <span>Импорт проекта</span>
           </button>
-        </div>
-        <input type="file" ref={importInput} accept=".json,application/json" hidden onChange={importProject} />
-      </section>
+      </CardSection>
+      <CardSection id="documentation-title" title="Документация" heading="h2">
+          {documentationCards.map(({ href, title, icon }) => (
+            <a key={href} className="project-card" href={href} target="_top">
+              <Icon name={icon} size={24} />
+              <span className="project-name">{title}</span>
+            </a>
+          ))}
+      </CardSection>
+      <input type="file" ref={importInput} accept=".json,application/json" hidden onChange={importProject} />
       {creating.value && (
         <Modal title="Новый проект" onClose={closeCreate}>
           <form className="new-project" onSubmit={create}>

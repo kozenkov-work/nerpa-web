@@ -41,6 +41,16 @@
     line-height: 1.4;
   }
 
+  .notice-action {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   .description {
     margin-top: 4px;
     font-size: 13px;

@@ -1,12 +1,13 @@
 import AlertCircle from "./AlertCircle";
 import ArrowBackUp from "./ArrowBackUp";
-import Blocks from "./Blocks";
+import Book from "./Book";
 import BrandPython from "./BrandPython";
 import Code from "./Code";
 import CurrentLocation from "./CurrentLocation";
 import Download from "./Download";
 import Home from "./Home";
 import Pencil from "./Pencil";
+import TopologyRing3 from "./TopologyRing3";
 import Trash from "./Trash";
 import Upload from "./Upload";
 import Variable from "./Variable";
@@ -17,13 +18,14 @@ import ZoomReset from "./ZoomReset";
 const icons = {
   "alert-circle": AlertCircle,
   "arrow-back-up": ArrowBackUp,
-  blocks: Blocks,
+  book: Book,
   "brand-python": BrandPython,
   code: Code,
   "current-location": CurrentLocation,
   download: Download,
   home: Home,
   pencil: Pencil,
+  "topology-ring-3": TopologyRing3,
   trash: Trash,
   upload: Upload,
   variable: Variable,

@@ -13,7 +13,6 @@ export default {
   build: ({ block, linesBuilder, lineBuilder, hostCalls }) => [
     ...linesBuilder(block.inputs.message.source),
     lineBuilder().instruction("HOST").arg(hostCalls.debug_print).line,
-    lineBuilder().instruction("POP").line,
     ...linesBuilder(block.outputs.next.target.id),
   ],
 };

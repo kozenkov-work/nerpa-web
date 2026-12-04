@@ -12,10 +12,19 @@
     background: color-mix(in srgb, var(--background) 38%, var(--background-dark));
   }
 
-  h1 {
-    margin: 0 0 12px;
+  .projects-section + .projects-section {
+    margin-top: 16px;
+  }
+
+  h1,
+  h2 {
+    margin: 0;
     font-size: 20px;
     font-weight: 600;
+  }
+
+  .projects-heading {
+    margin-bottom: 12px;
   }
 
   .project-cards {

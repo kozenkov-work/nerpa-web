@@ -1,4 +1,5 @@
 import { useSignal } from "@preact/signals";
+import { useEffect } from "preact/hooks";
 
 import Modal from "@/shared/components/ui/Modal";
 import { notify } from "@/shared/components/ui/Notification";
@@ -61,13 +62,13 @@ function highlight(program) {
   });
 }
 
-export default function ProgramModal({ projectName, build, onBuildError }) {
+export default function ProgramModal({ projectName, build, onBuildError, shortcutTarget }) {
   const open = useSignal(false);
   const text = useSignal("");
   const copied = useSignal(false);
   const emulating = useSignal(false);
 
-  function show() {
+  function show(run = false) {
     try {
       text.value = build();
     } catch (error) {
@@ -75,8 +76,24 @@ export default function ProgramModal({ projectName, build, onBuildError }) {
       return;
     }
     copied.value = false;
-    open.value = true;
+    open.value = !run;
+    emulating.value = run;
   }
+
+  useEffect(() => {
+    const target = shortcutTarget?.current;
+    if (!target) return;
+
+    function handleShortcut(event) {
+      if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)
+        || event.altKey || event.shiftKey || event.isComposing) return;
+      event.preventDefault();
+      if (!event.repeat && !open.value && !emulating.value) show(true);
+    }
+
+    target.addEventListener("keydown", handleShortcut);
+    return () => target.removeEventListener("keydown", handleShortcut);
+  }, [shortcutTarget, build, onBuildError]);
 
   async function copy() {
     try {
@@ -110,7 +127,9 @@ export default function ProgramModal({ projectName, build, onBuildError }) {
 
   return (
     <>
-      <ToolbarButton icon="code" label="Собрать программу" onClick={show} />
+      <ToolbarButton icon="code" label="Собрать программу" onClick={() => show()}>
+        {shortcutTarget && <span className="toolbar-shortcut" title="Запустить эмулятор">(Ctrl+Enter)</span>}
+      </ToolbarButton>
       {open.value && !emulating.value && (
         <Modal title="Программа" onClose={() => (open.value = false)}>
           <div className="program-preview">

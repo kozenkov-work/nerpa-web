@@ -8,6 +8,12 @@
   padding-right: 14px;
   pointer-events: none;
 
+  .toolbar-shortcut {
+    color: color-mix(in srgb, var(--foreground) 58%, transparent);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
   > a,
   > button {
     box-sizing: border-box;

@@ -5,4 +5,6 @@ export default {
   digital_read: 3,
   analog_write: 4,
   analog_read: 5,
+  time_delay: 6,
+  time_millis: 7,
 };
