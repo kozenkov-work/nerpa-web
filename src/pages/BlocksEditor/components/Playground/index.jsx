@@ -82,9 +82,9 @@ export default function Playground({ playgroundRef }) {
       >
         <For
           each={computed(() =>
-            Object.keys(blocksModel.blocks.value).map((id) => ({
+            Object.keys(blocksModel.resolved.value).map((id) => ({
               id,
-              ...blocksModel.blocks.value[id],
+              ...blocksModel.resolved.value[id],
             })),
           )}
         >

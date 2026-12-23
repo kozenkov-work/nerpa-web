@@ -1,0 +1,27 @@
+.docs-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 54rem);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 72rem;
+  padding: 0 14px 24px;
+
+  nav,
+  main {
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--grid-dot) transparent;
+    background: var(--background);
+    border: 1px solid var(--background-light);
+    border-radius: 12px;
+    padding: clamp(16px, 3vw, 32px);
+  }
+}
+
+@media (max-width: 640px) {
+  .docs-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: fit-content(35%) minmax(0, 1fr);
+  }
+}

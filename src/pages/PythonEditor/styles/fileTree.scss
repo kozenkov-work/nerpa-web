@@ -1,0 +1,112 @@
+.python-editor-files {
+  min-width: 0;
+  overflow: auto;
+  padding: 10px 8px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
+  border-radius: 12px;
+  background: var(--background);
+
+  h2 {
+    margin: 4px 8px 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  summary,
+  .python-editor-file {
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-current="true"] {
+      background: var(--background-light);
+    }
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    > .python-editor-folder-closed,
+    > .python-editor-folder-open {
+      flex: none;
+      line-height: 0;
+    }
+
+    > .python-editor-folder-open {
+      display: none;
+    }
+  }
+
+  details[open] > summary {
+    > .python-editor-folder-closed {
+      display: none;
+    }
+
+    > .python-editor-folder-open {
+      display: inline-flex;
+    }
+  }
+
+  .python-editor-folder-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .python-editor-file-entries {
+    display: grid;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    .python-editor-file-entries {
+      margin-block-start: 3px;
+      margin-inline-start: 12px;
+    }
+  }
+}
+
+.python-editor-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+
+  > svg {
+    flex: none;
+  }
+
+  > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.python-editor-entry-name {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2px 4px;
+  white-space: normal;
+}
+
+.python-editor-files summary > .python-editor-entry-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}

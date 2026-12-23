@@ -4,10 +4,11 @@ import { createPortal } from "preact/compat";
 
 import "./style.scss";
 
-export default function Select({ value, options, onChange }) {
+export default function Select({ value, options, onChange, "aria-label": label }) {
   const open = useSignal(false);
   const box = useSignal(null);
   const buttonRef = useRef(null);
+  const menuRef = useRef(null);
   const current = options.find((option) => option.value === value);
 
   useSignalEffect(() => {
@@ -15,11 +16,15 @@ export default function Select({ value, options, onChange }) {
 
     const onPointerDown = (event) => {
       if (buttonRef.current?.contains(event.target)) return;
-      if (event.target.closest(".ui-select-menu")) return;
+      if (menuRef.current?.contains(event.target)) return;
       open.value = false;
     };
     const onKeyDown = (event) => {
-      if (event.key === "Escape") open.value = false;
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      open.value = false;
+      buttonRef.current?.focus({ preventScroll: true });
     };
 
     let frame;
@@ -40,13 +45,13 @@ export default function Select({ value, options, onChange }) {
     };
 
     document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown, true);
     place();
 
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keydown", onKeyDown, true);
     };
   });
 
@@ -56,6 +61,8 @@ export default function Select({ value, options, onChange }) {
         type="button"
         className="ui-select"
         ref={buttonRef}
+        aria-label={label ? `${label}: ${current?.label ?? ""}` : undefined}
+        aria-expanded={open.value}
         onMouseDown={(event) => event.stopPropagation()}
         onClick={() => {
           box.value = null;
@@ -67,7 +74,9 @@ export default function Select({ value, options, onChange }) {
       {open.value && box.value && createPortal(
         <div
           className="ui-select-menu"
+          ref={menuRef}
           style={{ top: box.value.top, left: box.value.left, minWidth: box.value.width }}
+          onMouseDown={(event) => event.stopPropagation()}
         >
           {options.map((option) => (
             <button
@@ -78,13 +87,14 @@ export default function Select({ value, options, onChange }) {
               onClick={() => {
                 onChange(option.value);
                 open.value = false;
+                buttonRef.current?.focus({ preventScroll: true });
               }}
             >
               {option.label}
             </button>
           ))}
         </div>,
-        document.body,
+        buttonRef.current?.closest(".modal") ?? document.body,
       )}
     </>
   );

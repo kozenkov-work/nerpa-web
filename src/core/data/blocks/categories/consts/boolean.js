@@ -1,3 +1,4 @@
+import { vmTypes } from "../../../../consts/valueTypes.js";
 import { blockColors } from "../../../colors.js";
 
 export default {
@@ -18,6 +19,6 @@ export default {
     return { ...block, value: false };
   },
   build: ({ lineBuilder, block }) => {
-    return [lineBuilder().instruction("CONST").arg(1).arg(block.value ? 1 : 0).line];
+    return [lineBuilder().instruction("CONST").arg(vmTypes.boolean).arg(block.value ? 1 : 0).line];
   },
 };

@@ -7,5 +7,5 @@ test("граф из моделей собирается в байткод", () =
   const print = add("flow-debugPrint");
   flow(add("flow-functions-start"), print, add("flow-functions-end"));
   wire(add("consts-string", { value: "Нерпа" }), "value", print, "message");
-  assert.deepEqual(code(), ["CONST 2 0", "HOST 0", "RET", "RET"]);
+  assert.deepEqual(code(), ["CONST 0x03 0x0", "HOST 0x00", "CONST 0x04 0", "RET", "CONST 0x04 0", "RET"]);
 });

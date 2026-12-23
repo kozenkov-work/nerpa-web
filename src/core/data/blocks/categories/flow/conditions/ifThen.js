@@ -1,3 +1,4 @@
+import { vmTypes } from "../../../../../consts/valueTypes.js";
 import { blockColors } from "../../../../colors.js";
 
 export default {
@@ -29,7 +30,7 @@ export default {
     const elseLines = linesBuilder(block.outputs.else.target.id, conditionEnd.id);
     const afterLines = linesBuilder(conditionEnd.next);
     if (!afterLines.length) {
-      afterLines.push(lineBuilder().instruction("CONST").arg(0).arg(0).line, lineBuilder().instruction("POP").line);
+      afterLines.push(lineBuilder().instruction("CONST").arg(vmTypes.int).arg(0).line, lineBuilder().instruction("POP").line);
     }
     const afterId = afterLines[0].id;
 

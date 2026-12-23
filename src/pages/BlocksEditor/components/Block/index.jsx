@@ -1,19 +1,10 @@
 import { getBlockDefinition } from "@/core/data/blocks/index";
 import { namedPinReference } from "@/core/data/blocks/pinCategory";
-import Input from "@/shared/components/ui/Input";
-import Select from "@/shared/components/ui/Select";
+import { BlockField } from "./BlockField.jsx";
+import { BlockHeading } from "./BlockHeading.jsx";
 import functionsModel from "../../models/FunctionsModel";
 import Connection from "./Connection";
 import "./style.scss";
-
-function BlockField({ field, value, onChange }) {
-  const control = field.options ? (
-    <Select value={field.normalize ? field.normalize(value) : value} options={field.options} onChange={onChange} />
-  ) : (
-    <Input type={field.type} value={value} onInput={(event) => onChange(event.currentTarget.value)} />
-  );
-  return field.label ? <label>{field.label}{control}</label> : control;
-}
 
 export default function Block({
   type,
@@ -36,7 +27,7 @@ export default function Block({
     const pin = functionsModel.pins.value.get(reference.id);
     label = pin ? `${block.label} «${pin.name || `GPIO ${pin.number}`}»` : `${block.label} · пин не найден`;
   }
-  const shape = block.sockets ? block.sockets() : block;
+  const shape = block.sockets ? block.sockets(undefined, contentProps) : block;
   const inputs = shape.inputs;
   const outputs = shape.outputs;
   const fields = block.fields;
@@ -49,25 +40,7 @@ export default function Block({
       onClick={onClick}
       id={id ? `block-${id}` : ""}
     >
-      <div className="heading">
-        <div className="label">{label}</div>
-        {onRemove && (
-          <button
-            type="button"
-            className="remove"
-            onMouseDown={(event) => {
-              event.stopPropagation();
-              event.preventDefault();
-            }}
-            onClick={(event) => {
-              event.stopPropagation();
-              onRemove();
-            }}
-          >
-            ×
-          </button>
-        )}
-      </div>
+      <BlockHeading label={label} onRemove={onRemove} />
       {fields?.length > 0 && onUpdate && (
         <div
           className="block-content block-fields"
@@ -90,6 +63,8 @@ export default function Block({
             {Object.keys(inputs).map((input) => (
               <Connection
                 {...inputs[input]}
+                {...contentProps.inputs?.[input]}
+                allowed={contentProps.inputs?.[input]?.allowed ?? block.generics?.[inputs[input].type]}
                 name={input}
                 onMouseUp={(event) => onInputMouseUp(event, input)}
               />
@@ -101,6 +76,8 @@ export default function Block({
             {Object.keys(outputs).map((output) => (
               <Connection
                 {...outputs[output]}
+                {...contentProps.outputs?.[output]}
+                allowed={contentProps.outputs?.[output]?.allowed ?? block.generics?.[outputs[output].type]}
                 name={output}
                 onMouseDown={(event) => onOutputMouseDown(event, output)}
                 isOutput={true}

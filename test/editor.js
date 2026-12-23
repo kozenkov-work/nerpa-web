@@ -25,12 +25,12 @@ export function editor() {
     flow(...ids) {
       for (let i = 1; i < ids.length; i++) wire(ids[i - 1], "next", ids[i], "prev");
     },
-    variable(name, type = "number") {
+    variable(name, type = "int") {
       const variable = projects.createVariable(id, name, type);
       assert.ok(variable, `Не удалось создать переменную «${name}»`);
       return { get: `variables-get-${variable.id}`, set: `variables-set-${variable.id}` };
     },
-    fn(name, inputs = {}, result = "number") {
+    fn(name, inputs = {}, result = "int") {
       const ports = Object.fromEntries(Object.entries(inputs).map(([label, type]) => [label, { label, type }]));
       const { fact } = functions.create(name, ports, { label: "Результат", type: result });
       return { id: fact.id, call: `my-${fact.id}` };
@@ -39,7 +39,10 @@ export function editor() {
     snapshot: () => functions.snapshot(),
     build,
     code() {
-      return build().split("*code")[1].trim().split("\n").filter(Boolean).map((row) => row.replace(/^\d+:/, ""));
+      const rows = build().split("\n");
+      const start = rows.indexOf("*text");
+      assert.notEqual(start, -1, "В программе отсутствует секция *text");
+      return rows.slice(start + 1).filter(Boolean).map((row) => row.replace(/^\d+:/, ""));
     },
   };
 }

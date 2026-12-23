@@ -1,58 +1,18 @@
 import { signal } from "@preact/signals";
 import { createModel } from "@preact/signals";
-import blocksModel from "./BlocksModel";
+import blocksModel from "./BlocksModel.js";
+import { centerInPlayground, getOutputRect, measureWires } from "./wireGeometry.js";
 
 const WiresModel = createModel(() => {
   const wires = signal([]);
   const tempWire = signal(null);
 
-  function getOutputRect(fromId, outputName) {
-    return document.querySelector(
-      `#block-${fromId} .outputs .connection#connection-${outputName} .circle`,
-    )?.getBoundingClientRect();
-  }
-
-  function centerInPlayground(rect, playgroundRect) {
-    return {
-      x: rect.left + rect.width / 2 - playgroundRect.left,
-      y: rect.top + rect.height / 2 - playgroundRect.top,
-    };
-  }
-
   function measure() {
-    const blocks = blocksModel.blocks.value;
+    const blocks = blocksModel.resolved.value;
     const playgroundRect = document.querySelector(".playground")?.getBoundingClientRect();
     if (!playgroundRect) return;
 
-    wires.value = Object.keys(blocks)
-      .reduce((wires, fromId) => {
-        const outputs = blocks[fromId].outputs;
-
-        return [
-          ...wires,
-          ...Object.keys(outputs).map((outputName) => {
-            const target = outputs[outputName].target;
-
-            if (!target?.id) return null;
-
-            const fromRect = getOutputRect(fromId, outputName);
-            const toRect = document
-              .querySelector(
-                `#block-${target.id} .inputs .connection#connection-${target.input} .circle`,
-              )
-              ?.getBoundingClientRect();
-            if (!fromRect || !toRect) return null;
-
-            return {
-              id: `${fromId} ${outputName}`,
-              type: blocks[fromId].outputs[outputName].type,
-              from: centerInPlayground(fromRect, playgroundRect),
-              to: centerInPlayground(toRect, playgroundRect),
-            };
-          }),
-        ];
-      }, [])
-      .filter((wire) => !!wire);
+    wires.value = measureWires(blocks, playgroundRect);
 
     const active = tempWire.value;
     if (!active) return;
@@ -79,7 +39,7 @@ const WiresModel = createModel(() => {
       tempWire.value = {
         fromId,
         outputName,
-        type: blocksModel.blocks.value[fromId].outputs[outputName].type,
+        type: blocksModel.resolved.value[fromId].outputs[outputName].type,
         to: point,
         from: point,
       };

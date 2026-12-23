@@ -1,0 +1,35 @@
+.new-project {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .project-type-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    label {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      font-size: 13px;
+      border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
+      border-radius: 8px;
+      cursor: pointer;
+
+      &:has(:checked) {
+        background: var(--background-light);
+      }
+    }
+  }
+}

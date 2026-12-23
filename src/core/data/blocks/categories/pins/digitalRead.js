@@ -1,3 +1,4 @@
+import { vmTypes } from "../../../../consts/valueTypes.js";
 import { blockColors } from "../../../colors.js";
 
 export default {
@@ -17,7 +18,7 @@ export default {
   build: ({ lineBuilder, block, hostCalls, hostCall = "digital_read" }) => {
     const pin = Number(block.pin) || 0;
     return [
-      lineBuilder().instruction("CONST").arg(0).arg(pin).line,
+      lineBuilder().instruction("CONST").arg(vmTypes.int).arg(pin).line,
       lineBuilder().instruction("HOST").arg(hostCalls[hostCall]).line,
     ];
   }

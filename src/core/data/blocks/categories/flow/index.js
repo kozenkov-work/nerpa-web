@@ -3,7 +3,6 @@ import conditions from "./conditions/index.js";
 import functions from "./functions/index.js";
 import loops from "./loops/index.js";
 import debugPrint from "./debugPrint.js";
-import timeDelay from "./timeDelay.js";
 
 export default {
   isCategory: true,
@@ -13,5 +12,4 @@ export default {
   loops,
   functions,
   debugPrint,
-  timeDelay,
 }

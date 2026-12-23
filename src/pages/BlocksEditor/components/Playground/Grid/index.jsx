@@ -1,5 +1,5 @@
 import "./style.scss";
-import { GRID_GAP } from "../../../consts/grid";
+import { GRID_GAP } from "@/pages/BlocksEditor/consts/grid";
 
 export default function Grid() {
   return (

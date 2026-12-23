@@ -4,7 +4,7 @@ import Block from "../Block";
 import { useRef, useEffect } from "preact/hooks";
 import blocksModel from "../../models/BlocksModel";
 import functionsModel from "../../models/FunctionsModel";
-import projectsModel from "../../../../models/ProjectsModel.js";
+import projectsModel from "@/models/ProjectsModel.js";
 import { hasActiveError } from "../../models/ErrorsModel";
 import { blocks } from "@/core/data/blocks";
 import wiresModel from "../../models/WiresModel";

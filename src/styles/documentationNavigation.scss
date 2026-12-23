@@ -1,0 +1,54 @@
+.docs-layout {
+  nav {
+    align-self: start;
+    box-sizing: border-box;
+    max-height: 100%;
+    padding: 12px;
+    font-size: 14px;
+
+    h2 {
+      margin: 0 8px 8px;
+      font-size: 14px;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li > ul {
+      margin-left: 10px;
+      padding-left: 6px;
+      border-left: 1px solid var(--grid-dot);
+    }
+
+    span,
+    a {
+      display: block;
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+
+    span {
+      color: color-mix(in srgb, var(--foreground) 80%, transparent);
+    }
+
+    .docs-section > span::before {
+      content: "▾";
+      margin-right: 6px;
+      color: var(--foreground);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &:hover,
+      &[aria-current="page"] {
+        background: var(--background-light);
+      }
+    }
+  }
+}

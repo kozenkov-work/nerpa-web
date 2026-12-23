@@ -1,3 +1,4 @@
+import { vmTypes } from "../../../../../consts/valueTypes.js";
 import { blockColors } from "../../../../colors.js";
 import { startSockets, endSockets } from "../../../signature.js";
 
@@ -21,7 +22,7 @@ export default {
     build: ({ block, linesBuilder, lineBuilder }) => {
       const result = Object.values(block.inputs).find((input) => input.type !== "flow");
       if (!result) return [
-        lineBuilder().instruction("CONST").arg(3).arg(0).line,
+        lineBuilder().instruction("CONST").arg(vmTypes.void).arg(0).line,
         lineBuilder().instruction("RET").line,
       ];
       if (!result.source) return [];

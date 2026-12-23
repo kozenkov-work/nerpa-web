@@ -1,0 +1,44 @@
+.python-editor-completions {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(100%, 360px);
+  max-height: min(224px, 60%);
+  margin: 0;
+  padding: 4px;
+  overflow: auto;
+  list-style: none;
+  border: 1px solid var(--grid-dot);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font: var(--editor-font);
+
+  > li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover,
+    &[aria-selected="true"] {
+      background: var(--background-light);
+      outline: 1px solid var(--grid-dot);
+      outline-offset: -1px;
+    }
+
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    > small {
+      color: color-mix(in srgb, var(--foreground) 70%, var(--background));
+    }
+  }
+}

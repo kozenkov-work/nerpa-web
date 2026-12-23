@@ -1,0 +1,61 @@
+.python-editor-entry-menu {
+  position: fixed;
+  z-index: 20;
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--grid-dot);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--background) 80%, #000);
+  color: var(--foreground);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 20%);
+  font-size: 13px;
+}
+
+.python-editor-entry-menu-group {
+  display: grid;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 5px;
+  background: var(--background);
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+
+    &:enabled {
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        background: var(--background-light);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+}
+
+.python-editor-entry-menu-label {
+  padding: 4px 8px 1px;
+  color: color-mix(in srgb, var(--foreground) 70%, var(--background));
+  font-size: 11px;
+}
+
+.python-editor-entry-menu-group > button > span {
+  display: inline-flex;
+}
+
+.python-editor-redo-icon {
+  transform: scaleX(-1);
+}

@@ -54,6 +54,7 @@ export function syncVariableBlocks(fn, id, type) {
     }
   }
   if (!changed.size) return fn;
+  if (type) return { ...fn, blocks };
 
   const next = Object.fromEntries(Object.entries(blocks).map(([blockId, block]) => {
     const inputs = Object.fromEntries(Object.entries(block.inputs).map(([name, socket]) => {

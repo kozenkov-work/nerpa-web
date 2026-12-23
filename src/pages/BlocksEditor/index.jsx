@@ -8,19 +8,17 @@ import ProgramModal from "@/shared/components/editor/ProgramModal/index.jsx";
 import VariableModal from "./components/VariableModal";
 import projectsModel from "../../models/ProjectsModel.js";
 import functionsModel from "./models/FunctionsModel";
-import { addError } from "./models/ErrorsModel";
 import ErrorsModal from "./components/ErrorsModal";
-import ErrorLocation from "./components/ErrorLocation";
-import { listen } from "./domainBus";
-import { notify } from "@/shared/components/ui/Notification";
 import Icon from "@/shared/components/ui/Icon";
 import { downloadFile, projectFilename } from "@/shared/downloadFile";
 import PlaygroundToolbar from "./components/Playground/Toolbar";
 import ToolbarButton from "@/shared/components/editor/ToolbarButton.jsx";
+import { ProjectSettings } from "@/shared/components/editor/ProjectSettings.jsx";
 import blocksModel from "./models/BlocksModel";
 import { view } from "./components/Playground/view";
 import { canUndo, loadUndo, undo } from "./undo";
 
+import { useEditorErrors } from "./hooks/useEditorErrors.jsx";
 import "./style.scss";
 
 export function BlocksEditor() {
@@ -40,29 +38,7 @@ export function BlocksEditor() {
     });
   }
 
-  useEffect(() => {
-    const dismissErrors = new Set();
-    const unsubscribe = listen((fact) => {
-      if (fact.type !== "editor:error" || fact.projectId !== params.id) return;
-
-      const clearHighlight = addError(fact);
-      const dismiss = notify({
-        title: fact.error.message,
-        details: <ErrorLocation location={fact.location} />,
-        duration: 5000,
-        tone: "error",
-        onDismiss: () => {
-          dismissErrors.delete(dismiss);
-          clearHighlight();
-        },
-      });
-      dismissErrors.add(dismiss);
-    });
-    return () => {
-      unsubscribe();
-      for (const dismiss of dismissErrors) dismiss();
-    };
-  }, [params.id]);
+  useEditorErrors(params.id);
 
   useEffect(() => {
     const project = projectsModel.open(params.id);
@@ -111,6 +87,7 @@ export function BlocksEditor() {
         <ToolbarButton icon="arrow-back-up" label="Отменить последнее действие" disabled={!canUndo.value} onClick={undo} />
         <VariableModal project={project} />
         <ProgramModal projectName={project.name} build={buildProgram} />
+        <ProjectSettings project={project} />
         <ToolbarButton icon="download" label="Экспортировать проект" onClick={exportProject} />
         <ErrorsModal key={project.id} projectId={project.id} />
       </div>

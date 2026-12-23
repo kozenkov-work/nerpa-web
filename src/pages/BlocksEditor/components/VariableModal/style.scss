@@ -22,6 +22,10 @@
       background: var(--background-dark);
       overflow-wrap: anywhere;
     }
+
+    .variable-editing {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   p {
@@ -30,8 +34,27 @@
   }
 
   .variable-info {
-    display: grid;
-    gap: 4px;
+    min-width: 0;
+    min-height: 30px;
+    padding: 3px 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: text;
+
+    &:hover,
+    &:focus-visible {
+      background: color-mix(in srgb, var(--foreground) 8%, transparent);
+    }
+  }
+
+  .variable-type {
+    margin-inline-start: 4px;
+    font-size: 11px;
   }
 
   .empty,
@@ -45,16 +68,15 @@
 
     label {
       display: grid;
-      gap: 5px;
+      gap: 3px;
+      font-weight: 500;
     }
   }
 
-  .actions,
   .variable-actions {
     display: flex;
-    flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 8px;
+    gap: 2px;
   }
 
   .icon-button {
@@ -65,32 +87,32 @@
     border-radius: 6px;
     background: transparent;
     color: color-mix(in srgb, var(--foreground) 68%, transparent);
+    cursor: pointer;
 
-    &:hover {
+    &:enabled:hover {
       background: color-mix(in srgb, var(--foreground) 8%, transparent);
       color: var(--foreground);
     }
-  }
-
-  input,
-  select,
-  button {
-    min-height: 34px;
-    padding: 0 10px;
-    border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
-    border-radius: 8px;
-    background: var(--background-dark);
-    color: var(--foreground);
-    font: inherit;
-  }
-
-  button {
-    background: var(--background-light);
-    cursor: pointer;
 
     &:disabled {
       cursor: default;
-      opacity: 0.45;
+      opacity: 0.4;
+    }
+  }
+
+  .variable-form-inline {
+    grid-template-columns: minmax(0, 1fr) minmax(104px, 36%) auto;
+    align-items: start;
+    gap: 4px 6px;
+
+    .icon-button {
+      width: 23px;
+      min-height: 26px;
+    }
+
+    > p {
+      grid-column: 1 / -1;
+      font-size: 11px;
     }
   }
 }

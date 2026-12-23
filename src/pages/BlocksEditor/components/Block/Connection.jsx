@@ -1,7 +1,10 @@
+import { variableTypes } from "@/core/consts/valueTypes";
 import { connectionsColors } from "@/core/data/colors";
 
 export default function Connection({
   type,
+  allowed,
+  conflict,
   name,
   label,
   isOutput,
@@ -12,6 +15,7 @@ export default function Connection({
   return (
     <div
       className="connection"
+      title={conflict ? "Конфликт типов" : (allowed ?? [type]).map((t) => variableTypes[t] ?? t).join(", ")}
       ref={forwardedRef || (() => { })}
       onMouseDown={onMouseDown}
       onMouseUp={onMouseUp}
@@ -20,14 +24,14 @@ export default function Connection({
       {!isOutput && (
         <div
           className="circle"
-          style={{ backgroundColor: connectionsColors[type] }}
+          style={{ backgroundColor: connectionsColors[conflict ? "conflict" : type] }}
         ></div>
       )}
       <div className="label">{label}</div>
       {isOutput && (
         <div
           className="circle"
-          style={{ backgroundColor: connectionsColors[type] }}
+          style={{ backgroundColor: connectionsColors[conflict ? "conflict" : type] }}
         ></div>
       )}
     </div>

@@ -1,3 +1,5 @@
+@use "./actions";
+
 .ui-input {
   display: block;
   width: 100%;
@@ -29,4 +31,42 @@
       margin: 0;
     }
   }
+}
+
+.ui-field {
+  --field-feedback: color-mix(in srgb, var(--foreground) 64%, var(--background));
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+
+  &[data-status="error"] {
+    --field-feedback: #f0a3ab;
+  }
+
+  &[data-status="warning"] {
+    --field-feedback: #e8bc78;
+  }
+
+  &[data-status="error"],
+  &[data-status="warning"] {
+    > .ui-input,
+    > .ui-input-control {
+      border-color: color-mix(in srgb, var(--field-feedback) 65%, var(--background-dark));
+    }
+  }
+}
+
+.ui-field-label {
+  justify-self: start;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.ui-field-message {
+  color: var(--field-feedback);
+  font-size: 10px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }

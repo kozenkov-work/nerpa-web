@@ -3,7 +3,7 @@ import { signal } from "@preact/signals";
 const emptySignature = { inputs: {}, outputs: {} };
 export const signature = signal(emptySignature);
 
-export const defaultResult = { label: "Результат", type: "number" };
+export const defaultResult = { label: "Результат", type: "int" };
 export const flowInput = { label: "Пред", type: "flow" };
 export const flowOutput = { label: "След", type: "flow" };
 
@@ -31,9 +31,10 @@ export function endSockets(fn = signature.value) {
   return { inputs: fn.outputs || {}, outputs: {} };
 }
 
-export function syncFunctionBlocks(fn) {
+export function syncFunctionBlocks(fn, callee) {
   const blocks = fn.blocks || {};
   const shapes = Object.fromEntries(Object.entries(blocks).flatMap(([id, block]) => {
+    if (callee && block.type === `my-${callee.id}`) return [[id, callee]];
     if (block.type === "flow-functions-start") return [[id, startSockets(fn)]];
     if (block.type === "flow-functions-end") return [[id, endSockets(fn)]];
     return [];
@@ -48,7 +49,7 @@ export function syncFunctionBlocks(fn) {
       const from = shapes[source?.id];
       return [name, {
         type: socket.type,
-        ...(source && current.type === socket.type && (!from || from.outputs[source.output]?.type === socket.type)
+        ...(source && current.type === socket.type && (!from || from.outputs[source.output]?.type === blocks[source.id]?.outputs?.[source.output]?.type)
           ? { source }
           : {}),
       }];
@@ -59,7 +60,7 @@ export function syncFunctionBlocks(fn) {
       const to = shapes[target?.id];
       return [name, {
         type: socket.type,
-        target: target && current.type === socket.type && (!to || to.inputs[target.input]?.type === socket.type)
+        target: target && current.type === socket.type && (!to || to.inputs[target.input]?.type === blocks[target.id]?.inputs?.[target.input]?.type)
           ? target
           : null,
       }];

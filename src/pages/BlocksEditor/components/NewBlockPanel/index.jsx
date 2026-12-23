@@ -9,7 +9,7 @@ import Category from "./Category";
 
 import "./style.scss";
 
-const { flow, consts, numbers, booleans, strings, ...otherCategories } = categories;
+const { flow, consts, operations, time } = categories;
 
 export default function NewBlockPanel({ variables, onAdd }) {
   const mine = {
@@ -32,10 +32,8 @@ export default function NewBlockPanel({ variables, onAdd }) {
     my: mine,
     consts,
     variables: variableCategory(variables),
-    numbers,
-    booleans,
-    strings,
-    ...otherCategories,
+    operations,
+    time,
     pins: pinCategory(functionsModel.pins.value),
   };
 

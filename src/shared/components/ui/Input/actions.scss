@@ -1,0 +1,52 @@
+.ui-input-control {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 3px 2px 0;
+  border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, black 28%, var(--block-color, var(--background)));
+
+  &:focus-within {
+    border-color: var(--grid-dot);
+  }
+
+  > .ui-input {
+    border: 0;
+    background: transparent;
+    text-overflow: ellipsis;
+  }
+}
+
+.ui-input-actions {
+  display: flex;
+  flex: none;
+  gap: 3px;
+
+  > button {
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--foreground);
+
+    &:enabled {
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        background: var(--background-light);
+        border-color: var(--grid-dot);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.4;
+    }
+  }
+}

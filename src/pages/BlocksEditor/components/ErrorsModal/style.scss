@@ -1,6 +1,4 @@
 .error-log-actions {
-  display: flex;
-  justify-content: flex-end;
   margin-top: 12px;
 }
 
@@ -9,7 +7,6 @@
   color: color-mix(in srgb, var(--foreground) 72%, transparent);
 }
 
-.error-log-actions button,
 .error-log .remove-error {
   padding: 4px 8px;
   border: 1px solid transparent;
@@ -21,19 +18,6 @@
 
   &:hover {
     background: color-mix(in srgb, var(--foreground) 8%, transparent);
-  }
-}
-
-.error-log-actions button {
-  min-height: 34px;
-  padding-inline: 10px;
-  border-color: color-mix(in srgb, var(--foreground) 14%, transparent);
-  font-size: 13px;
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: default;
-    background: transparent;
   }
 }
 

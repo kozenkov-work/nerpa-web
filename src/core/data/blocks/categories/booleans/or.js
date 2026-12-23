@@ -23,6 +23,6 @@ export default {
     const aLines = linesBuilder(block.inputs.a.source);
     const bLines = linesBuilder(block.inputs.b.source);
 
-    return [...aLines, ...bLines, lineBuilder().instruction("MATH").arg(mathOps.or).line];
+    return [...aLines, ...bLines, lineBuilder().instruction("OP").arg(mathOps.or).line];
   },
 };

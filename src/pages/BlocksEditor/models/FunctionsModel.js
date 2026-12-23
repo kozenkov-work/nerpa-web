@@ -1,10 +1,10 @@
 import { computed, createModel, signal } from "@preact/signals";
 import { collectPins } from "../../../core/data/blocks/pinCategory.js";
-import { defaultResult, flowInput, flowOutput, setSignature } from "../../../core/data/blocks/signature.js";
-import { syncVariableBlocks } from "../../../core/data/blocks/variableCategory.js";
+import { defaultResult, flowInput, flowOutput, setSignature, syncFunctionBlocks } from "../../../core/data/blocks/signature.js";
 import blocksModel from "./BlocksModel.js";
-import projectsModel, { variableDraft } from "../../../models/ProjectsModel.js";
+import projectsModel from "../../../models/ProjectsModel.js";
 import { dispatch } from "../domainBus.js";
+import { changeVariable } from "./variableCommands.js";
 
 const FunctionsModel = createModel(() => {
   const functions = signal([]);
@@ -48,28 +48,32 @@ const FunctionsModel = createModel(() => {
     setSignature(current);
   }
 
-  function changeVariable(id, draft) {
-    const projectId = projectsModel.currentId.value;
-    const action = draft ? "update" : "remove";
-    return dispatch({ type: `variable:${action}`, cause: "user", projectId, id, draft }, () => {
-      const snapshot = takeSnapshot();
-      const variable = snapshot.variables?.find((item) => item.id === id);
-      if (!variable) return null;
+  function changeFunction(id, draft) {
+    const cause = "user";
+    return dispatch({ type: draft ? "function:update" : "function:remove", cause, id }, () => {
+      const state = takeSnapshot();
+      const original = state.functions.find((fn) => fn.id === id);
+      if (!original || original.fixed) return null;
 
-      let variables;
-      let nextFunctions = snapshot.functions;
-      if (draft) {
-        const next = variableDraft(snapshot.variables, draft.name, draft.type, id);
-        if (!next || (next.name === variable.name && next.type === variable.type)) return null;
-        variables = snapshot.variables.map((item) => item.id === id ? { ...item, ...next } : item);
-        if (next.type !== variable.type) nextFunctions = nextFunctions.map((fn) => syncVariableBlocks(fn, id, next.type));
-      } else {
-        variables = snapshot.variables.filter((item) => item.id !== id);
-        nextFunctions = nextFunctions.map((fn) => syncVariableBlocks(fn, id));
-      }
-
-      writeProject(projectsModel.save({ ...snapshot, variables, functions: nextFunctions }));
-      return { type: draft ? "variable:updated" : "variable:removed", cause: "user", projectId, id };
+      // Empty ports disconnect both ends of all calls before their blocks disappear.
+      const callee = draft ? { ...original, ...draft } : { id, inputs: {}, outputs: {} };
+      const next = state.functions.filter((fn) => draft || fn.id !== id).map((fn) => {
+        const owner = fn.id === id ? callee : fn;
+        const blocks = syncFunctionBlocks(owner, callee);
+        if (draft) return { ...owner, blocks };
+        const positions = { ...owner.positions };
+        for (const [key, block] of Object.entries(blocks)) {
+          if (block.type !== `my-${id}`) continue;
+          delete blocks[key];
+          delete positions[key];
+        }
+        return { ...owner, blocks, positions };
+      });
+      writeProject(projectsModel.save({
+        ...state, functions: next,
+        activeId: !draft && state.activeId === id ? "setup" : state.activeId,
+      }));
+      return { type: draft ? "function:updated" : "function:removed", cause, id };
     });
   }
 
@@ -87,10 +91,16 @@ const FunctionsModel = createModel(() => {
       });
     },
     updateVariable(id, name, type) {
-      return changeVariable(id, { name, type });
+      return changeVariable(takeSnapshot, writeProject, id, { name, type });
     },
     removeVariable(id) {
-      return changeVariable(id);
+      return changeVariable(takeSnapshot, writeProject, id);
+    },
+    updateFunction(id, name, inputs, outputs) {
+      return changeFunction(id, { name, inputs, outputs });
+    },
+    removeFunction(id) {
+      return changeFunction(id, null);
     },
     select(id, cause = "user") {
       if (id === activeId.value) return;

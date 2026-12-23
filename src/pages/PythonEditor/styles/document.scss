@@ -1,0 +1,122 @@
+@use "./syntaxColors";
+
+.python-editor-document {
+  --editor-font: 14px/1.6 monospace;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
+  border-radius: 12px;
+  background: var(--background);
+
+  &:focus-within {
+    outline: 2px solid var(--grid-dot);
+    outline-offset: 2px;
+  }
+}
+
+.python-editor-code {
+  position: relative;
+  overflow: hidden;
+}
+
+.python-editor-error-line {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(16px + var(--error-line) * 1lh - var(--editor-scroll-top, 0px));
+  height: 1lh;
+  font: var(--editor-font);
+  background: color-mix(in srgb, #b95d67 24%, transparent);
+  box-shadow: inset 3px 0 #b95d67;
+}
+
+.python-editor-gutter {
+  overflow: hidden;
+  user-select: none;
+  border-right: 1px solid var(--background-light);
+  color: color-mix(in srgb, var(--foreground) 55%, var(--background));
+  text-align: right;
+}
+
+.python-editor-preview,
+.python-editor-source {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.python-editor-preview {
+  overflow: hidden;
+  pointer-events: none;
+
+  pre {
+    position: relative;
+    white-space: pre;
+  }
+}
+
+.python-editor-indent-guides {
+  position: absolute;
+  inset: 16px;
+
+  > span {
+    position: absolute;
+    left: 0;
+    height: 1lh;
+    background: repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, var(--foreground) 20%, transparent) 0 1px,
+      transparent 1px 4ch
+    );
+  }
+}
+
+.python-editor-preview pre,
+.python-editor-gutter pre,
+.python-editor-source {
+  margin: 0;
+  padding: 16px;
+  font: var(--editor-font);
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+  tab-size: 4;
+}
+
+.python-editor-gutter pre {
+  min-width: 2ch;
+  padding-inline: 10px;
+}
+
+.python-editor-source {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--foreground);
+
+  &::selection {
+    background: rgb(78 144 205 / 35%);
+    color: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .python-editor-preview {
+    display: none;
+  }
+
+  .python-editor-source {
+    color: CanvasText;
+
+    &::selection {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

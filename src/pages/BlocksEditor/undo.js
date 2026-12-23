@@ -73,6 +73,13 @@ export function loadUndo(projectId) {
   canUndo.value = history.some((entry) => entry.projectId === projectId);
 }
 
+export function clearProjectUndo(projectId) {
+  history = history.filter((entry) => entry.projectId !== projectId);
+  if (pending?.projectId === projectId) pending = null;
+  persistHistory();
+  loadUndo(projectsModel.currentId.value);
+}
+
 export function undo() {
   const projectId = projectsModel.currentId.value;
   const index = history.findLastIndex((entry) => entry.projectId === projectId);

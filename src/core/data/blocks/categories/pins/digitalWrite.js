@@ -1,3 +1,4 @@
+import { vmTypes } from "../../../../consts/valueTypes.js";
 import { blockColors } from "../../../colors.js";
 
 export default {
@@ -29,7 +30,7 @@ export default {
     const nextLines = linesBuilder(block.outputs.next.target.id);
 
     return [
-      lineBuilder().instruction("CONST").arg(0).arg(pin).line,
+      lineBuilder().instruction("CONST").arg(vmTypes.int).arg(pin).line,
       ...valueLines,
       lineBuilder().instruction("HOST").arg(hostCalls[hostCall]).line,
       ...nextLines,

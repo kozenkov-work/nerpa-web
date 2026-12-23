@@ -1,0 +1,52 @@
+.new-function {
+  .flow-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    color: color-mix(in srgb, var(--foreground) 45%, transparent);
+
+    &.enabled {
+      color: var(--foreground);
+
+      .flow-dot {
+        background: var(--flow-color);
+      }
+    }
+  }
+
+  .flow-port {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+
+    &:last-child {
+      justify-content: flex-end;
+    }
+  }
+
+  .flow-dot {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--flow-color) 45%, var(--background-dark));
+  }
+
+  .signature-action {
+    min-height: 28px;
+    padding: 2px 8px;
+    border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--background-light);
+    }
+  }
+}

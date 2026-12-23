@@ -1,5 +1,5 @@
 import { useSignal } from "@preact/signals";
-import Modal from "@/shared/components/ui/Modal";
+import Modal, { ModalActions } from "@/shared/components/ui/Modal";
 import ToolbarButton from "@/shared/components/editor/ToolbarButton.jsx";
 import functionsModel from "../../models/FunctionsModel";
 import ErrorLocation from "../ErrorLocation";
@@ -53,11 +53,11 @@ export default function ErrorsModal({ projectId }) {
               ))}
             </ol>
           ) : <p className="error-log-empty">Ошибок пока нет.</p>}
-          <div className="error-log-actions">
+          <ModalActions className="error-log-actions">
             <button type="button" disabled={!errors.length} onClick={() => clearErrors(projectId)}>
               Очистить журнал
             </button>
-          </div>
+          </ModalActions>
         </Modal>
       )}
     </>

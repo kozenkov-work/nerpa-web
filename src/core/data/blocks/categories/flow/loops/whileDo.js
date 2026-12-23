@@ -1,3 +1,4 @@
+import { vmTypes } from "../../../../../consts/valueTypes.js";
 import { blockColors } from "../../../../colors.js";
 
 export default {
@@ -31,7 +32,7 @@ export default {
       : [];
     const afterLines = linesBuilder(block.outputs.after.target.id);
     if (!afterLines.length) {
-      afterLines.push(lineBuilder().instruction("CONST").arg(0).arg(0).line, lineBuilder().instruction("POP").line);
+      afterLines.push(lineBuilder().instruction("CONST").arg(vmTypes.int).arg(0).line, lineBuilder().instruction("POP").line);
     }
 
     return [

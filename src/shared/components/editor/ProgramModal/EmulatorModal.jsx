@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import Modal from "@/shared/components/ui/Modal";
+import Modal, { ModalActions } from "@/shared/components/ui/Modal";
+import { EmulatorInput } from "./EmulatorInput.jsx";
 
 const LOG_LIMIT = 500;
 
@@ -67,7 +68,7 @@ export default function EmulatorModal({ program, onClose }) {
   }
 
   return (
-    <Modal title="Эмулятор" onClose={onClose}>
+    <Modal title="Эмулятор" width={640} onClose={onClose}>
       <div className="program-preview">
         <pre className="code emulator-log" ref={logRef} tabIndex={0} aria-label="Журнал эмулятора">
           {lines.join("\n")}
@@ -80,25 +81,11 @@ export default function EmulatorModal({ program, onClose }) {
         </div>
         {status === "failed" && <div role="alert">{failure || "Не удалось выполнить программу"}</div>}
         {input && (
-          <form className="program-actions emulator-input" onSubmit={submitInput}>
-            <label>
-              {input.analog ? "Аналоговый вход" : "Цифровой вход"} GPIO {input.pin}
-              <input
-                name="pinValue"
-                type="number"
-                min="0"
-                max="1"
-                step={input.analog ? "any" : "1"}
-                defaultValue={input.value}
-                required
-              />
-            </label>
-            <button type="submit">Продолжить</button>
-          </form>
+          <EmulatorInput input={input} onSubmit={submitInput} />
         )}
-        <div className="program-actions">
+        <ModalActions>
           <button type="button" disabled={!active} onClick={() => stop("reset")}>Reset</button>
-        </div>
+        </ModalActions>
       </div>
     </Modal>
   );

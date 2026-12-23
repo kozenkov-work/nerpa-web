@@ -1,0 +1,20 @@
+.project-settings {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+
+  p {
+    margin: 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .modal-actions > .danger {
+    color: #ff7979;
+    border-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+
+  .remove-project {
+    margin-right: auto;
+  }
+}

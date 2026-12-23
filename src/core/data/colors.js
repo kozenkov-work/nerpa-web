@@ -1,7 +1,7 @@
 export const blockColors = {
   flow: "#314452",
   boolean: "#46323a",
-  number: "#1c62a8",
+  int: "#175c78", float: "#1c62a8", none: "#555565", operation: "#48427e",
   string: "#1e403a",
   pin: "#a84312",
   custom: "#7a45b8",
@@ -10,13 +10,13 @@ export const blockColors = {
 export const connectionsColors = {
   string: "#3dbe8b",
   boolean: "#e36b74",
-  number: "#4aa3e6",
+  int: "#50d5e0", float: "#6498ff", none: "#cc9eeb", T: "#adb4c1", conflict: "#ff3939",
   flow: "#93a9bb",
 };
 
 export const wireColors = {
   string: "#9ecbb8",
   boolean: "#e4b4b8",
-  number: "#a3c6e2",
+  int: "#8ddae2", float: "#9bb9ff", none: "#cc9eeb", T: "#adb4c1", conflict: "#ff3939",
   flow: "#c5d0da",
 };

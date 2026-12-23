@@ -8,11 +8,11 @@ const accessBlocks = {
   digitalWrite: namedPinBlock(digitalWrite, "Цифровая запись"),
   analogRead: namedPinBlock({
     ...digitalRead,
-    outputs: { value: { ...digitalRead.outputs.value, type: "number" } },
+    outputs: { value: { ...digitalRead.outputs.value, type: "int" } },
   }, "Аналоговое чтение", "analog_read"),
   analogWrite: namedPinBlock({
     ...digitalWrite,
-    inputs: { ...digitalWrite.inputs, value: { ...digitalWrite.inputs.value, type: "number" } },
+    inputs: { ...digitalWrite.inputs, value: { ...digitalWrite.inputs.value, type: "int" } },
   }, "Аналоговая запись", "analog_write"),
 };
 

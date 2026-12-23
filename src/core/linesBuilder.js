@@ -3,7 +3,7 @@ import hostCalls from "./consts/hostCalls.js";
 import mathOps from "./consts/mathOps.js";
 import { getBlockDefinition } from "./data/blocks/index.js";
 
-export function buildFunctionLines(blocks, strings = [], parameters = {}, variableIds = {}, conditionEnds = new Map(), pins, callResults = new Map()) {
+export function buildFunctionLines(blocks, strings = [], parameters = {}, variableIds = {}, conditionEnds = new Map(), pins, callResults = new Map(), functionParameters = new Map()) {
   const start = Object.keys(blocks).find((id) => blocks[id].type === "flow-functions-start");
   const end = Object.keys(blocks).find((id) => blocks[id].type === "flow-functions-end");
   const first = start && Object.values(blocks[start].outputs).some((output) => output.type === "flow")
@@ -31,16 +31,11 @@ export function buildFunctionLines(blocks, strings = [], parameters = {}, variab
       pins,
       source: { id, output },
       callResults,
+      functionParameters,
       block,
       strings,
     });
   };
 
-  const lines = buildLines(first);
-  if (!lines.length) return [];
-
-  return [
-    ...Object.values(parameters).reverse().map((id) => lineBuilder().instruction("SET").arg(id).line),
-    ...lines,
-  ];
+  return buildLines(first);
 }
