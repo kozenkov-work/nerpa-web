@@ -1,0 +1,79 @@
+{
+  "id":"nightlight","title":"Автоматический ночник","version":3,"editor":"blocks-code","start":"setup",
+  "interactions":{
+    "pins":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"setup","all":[
+        {"findBlock":{"type":"pins-pinMode","fields":{"name":{"$regex":"^окно$","$flags":"i"},"pin":"34","mode":0},"bind":"window"}},
+        {"findBlock":{"type":"pins-pinMode","fields":{"name":{"$regex":"^ночник$","$flags":"i"},"pin":"22","mode":1},"bind":"lamp"}},
+        {"flowChain":{"from":"function:tail","through":["$window","$lamp"],"order":"any","to":"function:end"}}
+      ]},"to":"memory"},
+      {"event":"command:rejected","to":"pinHelp"}]},
+    "memory":{"allow":[{"type":"variable:create","match":{"name":{"$regex":"^яркость$","$flags":"i"},"variableType":"int"}}],"transitions":[
+      {"event":"state:changed","when":{"variable":{"name":{"$regex":"^яркость$","$flags":"i"},"type":"int"},"bind":"level"},"to":"loop"},
+      {"event":"command:rejected","to":"memoryHelp"}]},
+    "sample":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"semantic":{"kind":"pin:analogRead","pin":{"id":"$window"}},"bind":"read"}},
+        {"findBlock":{"semantic":{"kind":"variable:write","variable":{"id":"$level"}},"bind":"save"}},
+        {"connection":["$read","value","$save","value"]}
+      ]},"to":"threshold"},
+      {"event":"command:rejected","match":{"semantic":{"kind":"pin:digitalRead","pin":{"id":"$window"}}},"to":"digital"},
+      {"event":"command:rejected","to":"sampleHelp"}]},
+    "threshold":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"semantic":{"kind":"pin:digitalWrite","pin":{"id":"$lamp"}},"bind":"out"}},
+        {"findBlock":{"type":"operations-compare-lt","bind":"lt"}},
+        {"connection":["$lt","result","$out","value"]},
+        {"findBlock":{"semantic":{"kind":"variable:read","variable":{"id":"$level"}},"bind":"value"}},
+        {"connection":["$value","value","$lt","a"]},
+        {"findBlock":{"type":"consts-int","fields":{"value":{"$regex":"^(1500|2500)$"}},"bind":"limit"}},
+        {"connection":["$limit","value","$lt","b"]}
+      ]},"to":"report"},
+      {"event":"command:rejected","match":{"blockType":"operations-compare-gt"},"to":"day"},
+      {"event":"command:rejected","to":"compare"}]},
+    "report":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"type":"operations-convert","fields":{"targetType":"string"},"bind":"text"}},
+        {"findBlock":{"semantic":{"kind":"variable:read","variable":{"id":"$level"}},"bind":"copy"}},
+        {"connection":["$copy","value","$text","value"]}
+      ]},"to":"print"},
+      {"event":"command:rejected","to":"reportHelp"}]},
+    "print":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"type":"flow-debugPrint","bind":"print"}},
+        {"connection":["$text","result","$print","message"]}
+      ]},"to":"flow"},
+      {"event":"command:rejected","to":"printHelp"}]},
+    "flow":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"flowChain":{"from":"function:tail","through":["$save","$out","$print"],"order":"any","before":[["$save","$out"],["$save","$print"]],"to":"function:end"}}
+      ]},"to":"predict"},
+      {"event":"command:rejected","to":"flowHelp"}]}
+  },
+  "nodes":{
+    "setup":{"pose":"pointing","content":[{"type":"text","value":"Открой вкладку «Инициализация». Будем учить дом замечать сумерки."}],"transitions":[{"event":"state:changed","when":{"activeFunction":"setup"},"to":"pins"}]},
+    "pins":{"pose":"happy","interaction":"pins","content":[{"type":"text","value":"Сделаем ночник с виртуальным датчиком света у окна. В «Инициализации» добавь в конец цепочки два пина. «окно» 34 — «Вход», «ночник» 22 — «Выход»."},{"type":"button","label":"Как настроить датчик?","event":"hint"}],"transitions":[{"event":"button:hint","to":"pinHelp"}]},
+    "pinHelp":{"pose":"thinking","interaction":"pins","content":[{"type":"text","value":"Датчик сам сообщает уровень сигнала. Поэтому для окна 34 выбери обычный «Вход». Для ночника 22 оставь «Выход». Затем включи оба пина в цепочку перед концом функции."},{"type":"button","label":"Как встроить оба пина?","event":"more"}],"transitions":[{"event":"button:more","to":"append"}]},
+    "append":{"pose":"pointing","interaction":"pins","content":[{"type":"text","value":"Найди «След», от которого идёт провод к концу функции. Из него веди поток через настройки окна и ночника обратно к концу функции."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"pins"}]},
+    "memory":{"pose":"thinking","interaction":"memory","content":[{"type":"text","value":"Договоримся, что 0 означает темноту, а 4095 — яркий день. Для показания датчика создай переменную «яркость» типа «Целое»."},{"type":"button","label":"Почему целое?","event":"hint"}],"transitions":[{"event":"button:hint","to":"memoryHelp"}]},
+    "memoryHelp":{"pose":"pointing","interaction":"memory","content":[{"type":"text","value":"У логического значения только два варианта. Нам нужна целая шкала. В «Переменных» нажми «Добавить», введи «яркость» и выбери «Целое»."}]},
+    "loop":{"pose":"pointing","content":[{"type":"text","value":"Закрой окно переменных и открой «Цикл». Будем измерять освещённость на каждом круге."}],"transitions":[{"event":"state:changed","when":{"activeFunction":"loop"},"to":"sample"}]},
+    "sample":{"pose":"pointing","interaction":"sample","content":[{"type":"text","value":"Чтобы различать сумерки и яркий день, нужно число от 0 до 4095. В «Цикле» открой «Пины» → «Для чтения» и выбери «Аналоговое чтение» для окна. Сохрани показание в переменной «яркость»."},{"type":"button","label":"Как сохранить число?","event":"hint"}],"transitions":[{"event":"button:hint","to":"sampleHelp"}]},
+    "digital":{"pose":"thinking","interaction":"sample","content":[{"type":"text","value":"Цифровое чтение даёт только «Истинно» или «Ложно». Для сумерек нужны и промежуточные значения."},{"type":"button","label":"Что выбрать?","event":"hint"}],"transitions":[{"event":"button:hint","to":"sampleHelp"}]},
+    "sampleHelp":{"pose":"pointing","interaction":"sample","content":[{"type":"text","value":"Возьми «Пины» → «Для чтения» → «Аналоговое чтение» для пина «окно». Подключи его к «Значению» блока «Записать: яркость»."}]},
+    "threshold":{"pose":"thinking","interaction":"threshold","content":[{"type":"text","value":"Теперь в «яркости» есть число. В «Операции» → «Сравнение» возьми «Меньше». Оно проверяет, меньше ли А, чем Б. Сравни яркость с порогом и передай ответ ночнику. Выбери порог 1500 для темноты или 2500 для сумерек."},{"type":"button","label":"Как сравнить?","event":"hint"}],"transitions":[{"event":"button:hint","to":"compare"}]},
+    "day":{"pose":"thinking","interaction":"threshold","content":[{"type":"text","value":"Если спросить, больше ли яркость порога, свет включится днём. Спросим, меньше ли она порога."},{"type":"button","label":"Как соединить?","event":"hint"}],"transitions":[{"event":"button:hint","to":"compare"}]},
+    "compare":{"pose":"pointing","interaction":"threshold","content":[{"type":"text","value":"Сначала сравнение. На А блока «Меньше» подай «Прочитать: яркость». На Б — «Целое» с числом 1500 или 2500. Затем подключи результат к цифровой записи ночника."},{"type":"button","label":"Куда подать ответ?","event":"more"}],"transitions":[{"event":"button:more","to":"output"}]},
+    "output":{"pose":"pointing","interaction":"threshold","content":[{"type":"text","value":"Ответов всего два. Подключи «Результат» сравнения к «Значению» цифровой записи для пина «ночник»."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"threshold"}]},
+    "report":{"pose":"happy","interaction":"report","content":[{"type":"text","value":"Ниже порога ночник загорится. А мы сможем увидеть показание в консоли — окне для сообщений. Подготовим текст. Добавь «Операции» → «Преобразование», выбери «В тип» → «Строка» и подключи ещё одно «Прочитать: яркость»."},{"type":"button","label":"Зачем читать ещё раз?","event":"hint"}],"transitions":[{"event":"button:hint","to":"reportHelp"}]},
+    "reportHelp":{"pose":"pointing","interaction":"report","content":[{"type":"text","value":"Первый провод нужен сравнению. Возьми новое «Прочитать: яркость» и подай на «Значение» блока «Преобразование». Выбери «Строка». Число в памяти останется прежним, а на выходе получится текст."}]},
+    "print":{"pose":"pointing","interaction":"print","content":[{"type":"text","value":"Теперь число 900, например, превратится в надпись «900». Покажем её в консоли. В разделе «Поток» выбери «Вывести в консоль» и подключи «Результат» преобразования к входу «Сообщение»."},{"type":"button","label":"А что с потоком?","event":"hint"}],"transitions":[{"event":"button:hint","to":"printHelp"}]},
+    "printHelp":{"pose":"pointing","interaction":"print","content":[{"type":"text","value":"«Пред» задаёт очередь действий. К нему вернёмся на следующем шаге. Сейчас протяни провод с текстом от блока «Преобразование» к «Сообщению» блока «Вывести в консоль»."}]},
+    "flow":{"pose":"thinking","interaction":"flow","content":[{"type":"text","value":"Продли общий поток до конца функции. Сначала сохрани яркость. Теперь и ночник, и консоль получат свежее показание. Их порядок выбирай сам."},{"type":"button","label":"Покажи один способ","event":"hint"}],"transitions":[{"event":"button:hint","to":"flowHelp"}]},
+    "flowHelp":{"pose":"pointing","interaction":"flow","content":[{"type":"text","value":"От последнего старого блока веди «След» к «Пред» записи яркости. Дальше пройди через цифровую запись ночника и вывод в консоль к концу функции."}]},
+    "predict":{"pose":"thinking","content":[{"type":"text","value":"Представь, что в консоли появилось число, в точности равное твоему порогу. Что произойдёт с ночником?"},{"type":"button","label":"Будет выключен","event":"yes"},{"type":"button","label":"Будет гореть","event":"no"}],"transitions":[{"event":"button:yes","to":"finish"},{"event":"button:no","to":"same"}]},
+    "same":{"pose":"thinking","content":[{"type":"text","value":"Сравни две одинаковые отметки на шкале. Может ли одна быть строго меньше другой?"},{"type":"button","label":"Попробую ещё","event":"back"}],"transitions":[{"event":"button:back","to":"predict"}]},
+    "finish":{"pose":"happy","content":[{"type":"text","value":"Точно! При равенстве «Меньше» даёт «Ложно». Стоит яркости опуститься хотя бы на единицу ниже порога, и ночник загорится. А в консоли ты увидишь, какое число его включило."},{"type":"button","label":"Завершить","event":"done"}],"transitions":[{"event":"button:done","to":"done"}]},
+    "done":{"terminal":true}
+  }
+}

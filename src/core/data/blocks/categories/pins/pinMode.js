@@ -31,7 +31,7 @@ export default {
   },
   fields: [
     { name: "name", label: "Имя", type: "text", defaultValue: "" },
-    { name: "pin", type: "number", defaultValue: 0 },
+    { name: "pin", label: "Номер пина", type: "number", defaultValue: 0 },
     { name: "mode", label: "Режим", defaultValue: defaultMode, options: modeOptions, normalize: normalizeMode },
   ],
   fabric: (block) => {

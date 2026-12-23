@@ -1,0 +1,77 @@
+{
+  "id":"alarm","title":"Сигнализация","version":3,"editor":"blocks-code","start":"setup",
+  "interactions":{
+    "pins":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"setup","all":[
+        {"findBlock":{"type":"pins-pinMode","fields":{"name":{"$regex":"^дверь$","$flags":"i"},"pin":"23","mode":2},"bind":"door"}},
+        {"findBlock":{"type":"pins-pinMode","fields":{"name":{"$regex":"^тревога$","$flags":"i"},"pin":"25","mode":1},"bind":"alarm"}},
+        {"flowChain":{"from":"function:tail","through":["$door","$alarm"],"order":"any","to":"function:end"}}
+      ]},"to":"loop"},
+      {"event":"block:updated","match":{"patch":{"mode":3}},"to":"ground"},
+      {"event":"command:rejected","to":"pinHelp"}]},
+    "branch":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"type":"flow-conditions-ifThen","bind":"branch"}},
+        {"findBlock":{"semantic":{"kind":"pin:digitalRead","pin":{"id":"$door"}},"bind":"read"}},
+        {"connection":["$read","value","$branch","condition"]}
+      ]},"to":"paths"},
+      {"event":"command:rejected","to":"branchHelp"}]},
+    "paths":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"type":"consts-boolean","fields":{"value":true},"bind":"yes"}},
+        {"findBlock":{"semantic":{"kind":"pin:digitalWrite","pin":{"id":"$alarm"}},"bind":"on"}},
+        {"connection":["$yes","value","$on","value"]}
+      ]},"to":"then"},
+      {"event":"command:rejected","to":"pathsHelp"}]},
+    "then":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"type":"flow-conditions-endOfCondition","bind":"join"}},
+        {"connection":["$branch","then","$on","prev"]},
+        {"connection":["$on","next","$join","then"]}
+      ]},"to":"otherwise"},
+      {"event":"command:rejected","to":"thenHelp"}]},
+    "otherwise":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"type":"consts-boolean","fields":{"value":false},"bind":"no"}},
+        {"findBlock":{"semantic":{"kind":"pin:digitalWrite","pin":{"id":"$alarm"}},"bind":"off"}},
+        {"connection":["$no","value","$off","value"]},
+        {"connection":["$branch","else","$off","prev"]},
+        {"connection":["$off","next","$join","else"]}
+      ]},"to":"flow"},
+      {"event":"command:rejected","match":{"type":"block:connect"},"to":"ports"},
+      {"event":"command:rejected","to":"otherwiseHelp"}]},
+    "flow":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"connection":["function:tail","next","$branch","prev"]},
+        {"connection":["$join","next","function:end","prev"]}
+      ]},"to":"experiment"},
+      {"event":"command:rejected","to":"flowHelp"}]}
+  },
+  "nodes":{
+    "setup":{"pose":"pointing","content":[{"type":"text","value":"Открой вкладку «Инициализация». Мы добавим дому световой сигнал открытой двери."}],"transitions":[{"event":"state:changed","when":{"activeFunction":"setup"},"to":"pins"}]},
+    "pins":{"pose":"thinking","interaction":"pins","content":[{"type":"text","value":"Закрытая дверь соединяет контакт с землёй — это 0. При открытой двери контакт разомкнут, а нам нужна 1. Подбери подтяжку для входа «дверь» 23. Добавь его и выход «тревога» 25 в конец цепочки на вкладке «Инициализация»."},{"type":"button","label":"Как выбрать подтяжку?","event":"hint"}],"transitions":[{"event":"button:hint","to":"pinHelp"}]},
+    "ground":{"pose":"thinking","interaction":"pins","content":[{"type":"text","value":"Подтяжка к земле даст 0 и при разомкнутом контакте. Тогда открытая дверь будет выглядеть как закрытая. Как получить единицу?"},{"type":"button","label":"Покажи режим","event":"hint"}],"transitions":[{"event":"button:hint","to":"pinMode"}]},
+    "pinHelp":{"pose":"pointing","interaction":"pins","content":[{"type":"text","value":"Вспомни кнопку. Когда контакт разомкнут, земля даёт 0, питание — 1. Выбери режим для двери и продли цепочку через оба новых пина."},{"type":"button","label":"Покажи режим и провода","event":"more"}],"transitions":[{"event":"button:more","to":"pinMode"}]},
+    "pinMode":{"pose":"pointing","interaction":"pins","content":[{"type":"text","value":"Для двери 23 выбери «Вход с подтяжкой к питанию», для тревоги 25 — «Выход». От последнего прежнего блока протяни «След» к «Пред» нового. Пройди через обе настройки и вернись к концу функции."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"pins"}]},
+    "loop":{"pose":"pointing","content":[{"type":"text","value":"Открой «Цикл». На каждом круге будем выбирать одно из двух действий по состоянию двери."}],"transitions":[{"event":"state:changed","when":{"activeFunction":"loop"},"to":"branch"}]},
+    "branch":{"pose":"thinking","interaction":"branch","content":[{"type":"text","value":"Теперь открытая дверь даёт 1. В «Цикле» добавь «Поток» → «Условия» → «Если». Подключи цифровое чтение двери ко входу «Условие». Если ответ «Истинно», программа пойдёт по ветке «Тогда». Если «Ложно» — по ветке «Иначе»."},{"type":"button","label":"Где взять ответ?","event":"hint"}],"transitions":[{"event":"button:hint","to":"branchHelp"}]},
+    "branchHelp":{"pose":"pointing","interaction":"branch","content":[{"type":"text","value":"Здесь важно, открыта ли дверь прямо сейчас. Достаточно одного цифрового чтения пина «дверь». Передай ответ блоку «Если»."},{"type":"button","label":"Как подключить дверь?","event":"more"}],"transitions":[{"event":"button:more","to":"condition"}]},
+    "condition":{"pose":"pointing","interaction":"branch","content":[{"type":"text","value":"В «Пины» → «Для чтения» выбери «Цифровое чтение» для двери. Подай «Значение» на вход «Условие» блока «Если». Вход «Предыдущая» оставь для потока."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"branch"}]},
+    "paths":{"pose":"happy","interaction":"paths","content":[{"type":"text","value":"Дверь управляет выбором пути. Подготовим действие для открытой двери — зажечь сигнал. В «Значения» → «Логическое» выбери «Истинно». Это постоянный ответ. Подключи его к цифровой записи для пина «тревога»."},{"type":"button","label":"Куда подать «Истинно»?","event":"hint"}],"transitions":[{"event":"button:hint","to":"pathsHelp"}]},
+    "pathsHelp":{"pose":"pointing","interaction":"paths","content":[{"type":"text","value":"В «Пины» → «Для записи» возьми «Цифровая запись» для выхода 25. Соедини «Значение» блока «Логическое» со входом «Значение» записи. Проверь, что вместо «Ложно» выбрано «Истинно»."}]},
+    "then":{"pose":"pointing","interaction":"then","content":[{"type":"text","value":"Теперь укажем, когда зажигать сигнал. Добавь «Поток» → «Условия» → «Конец условия». Здесь встретятся обе ветки. Проведи поток от «Тогда» блока «Если» через запись с «Истинно» ко входу «Тогда» блока «Конец условия»."},{"type":"button","label":"Покажи оба провода","event":"hint"}],"transitions":[{"event":"button:hint","to":"thenHelp"}]},
+    "thenHelp":{"pose":"pointing","interaction":"then","content":[{"type":"text","value":"На блоке «Если» тяни от «Тогда» к «Пред» цифровой записи. От её «След» веди провод к «Тогда» на блоке «Конец условия». На обоих концах ветки должно быть одно и то же слово."}]},
+    "otherwise":{"pose":"thinking","interaction":"otherwise","content":[{"type":"text","value":"При открытой двери ветка «Тогда» зажжёт сигнал. Собери ветку «Иначе» для закрытой двери. Она должна погасить тот же огонь и прийти к тому же концу условия."},{"type":"button","label":"Как погасить сигнал?","event":"hint"}],"transitions":[{"event":"button:hint","to":"otherwiseHelp"}]},
+    "otherwiseHelp":{"pose":"pointing","interaction":"otherwise","content":[{"type":"text","value":"Возьми ещё одно «Логическое» и оставь «Ложно». Подай его на «Значение» второй цифровой записи пина «тревога». Затем проведи через неё ветку «Иначе»."},{"type":"button","label":"Как провести ветку?","event":"more"}],"transitions":[{"event":"button:more","to":"ports"}]},
+    "ports":{"pose":"pointing","interaction":"otherwise","content":[{"type":"text","value":"Ветка «Тогда» уже занята. От «Иначе» блока «Если» веди провод к «Пред» записи с «Ложно», а от её «След» — к «Иначе» блока «Конец условия»."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"otherwise"}]},
+    "flow":{"pose":"thinking","interaction":"flow","content":[{"type":"text","value":"Обе ветки готовы. За круг сработает только одна запись. Вставь развилку перед концом функции. Поток должен войти в «Если» и продолжиться из блока «Конец условия»."},{"type":"button","label":"Как встроить?","event":"hint"}],"transitions":[{"event":"button:hint","to":"flowHelp"}]},
+    "flowHelp":{"pose":"pointing","interaction":"flow","content":[{"type":"text","value":"От «След» последнего старого блока веди провод к «Предыдущая» блока «Если». Соедини «Следующая» у конца условия с «Пред» конца функции."}]},
+    "experiment":{"pose":"happy","content":[{"type":"text","value":"Теперь дверь проверяется каждый круг. Хочешь испытать дом? Эмулятор играет роль платы, а ты задаёшь показания датчиков. Для двери 23 вводи 0, когда она закрыта, и 1, когда открыта."},{"type":"button","label":"Как провести опыт?","event":"next"},{"type":"button","label":"Предскажу без запуска","event":"skip"}],"transitions":[{"event":"button:next","to":"inputs"},{"event":"button:skip","to":"predict"}]},
+    "inputs":{"pose":"pointing","content":[{"type":"text","value":"Нажми «Собрать программу» → «Запустить эмулятор». После каждого ответа нажимай «Продолжить». На первом круге введи для кнопки 19 — 0, окна 34 — 3000, двери 23 — 0. На втором в том же порядке — 1, 900, 1. Закрой эмулятор и окно сборки, чтобы вернуться к уроку."},{"type":"button","label":"Третий круг","event":"next"}],"transitions":[{"event":"button:next","to":"predict"}]},
+    "predict":{"pose":"thinking","content":[{"type":"text","value":"Горят лампа в холле, ночник и тревога. Держим кнопку нажатой, за окном по-прежнему 900, дверь закрываем. Что погаснет?"},{"type":"button","label":"Только тревога","event":"yes"},{"type":"button","label":"Ещё и лампа в холле","event":"no"},{"type":"button","label":"Ещё и ночник","event":"night"}],"transitions":[{"event":"button:yes","to":"finish"},{"event":"button:no","to":"held"},{"event":"button:night","to":"dark"}]},
+    "held":{"pose":"thinking","content":[{"type":"text","value":"Кнопка была нажата и осталась нажата. Нового нажатия нет, поэтому лампа сохранит своё состояние."},{"type":"button","label":"Ещё раз","event":"back"}],"transitions":[{"event":"button:back","to":"predict"}]},
+    "dark":{"pose":"thinking","content":[{"type":"text","value":"Показание 900 ниже обоих порогов. У окна всё ещё темно."},{"type":"button","label":"Ещё раз","event":"back"}],"transitions":[{"event":"button:back","to":"predict"}]},
+    "finish":{"pose":"happy","content":[{"type":"text","value":"Верно! Закрытая дверь направила поток по ветке «Иначе», и погасла только тревога. Теперь в одном цикле дома работают часы огней, память кнопки, датчик света и развилка для двери."},{"type":"button","label":"Завершить","event":"done"}],"transitions":[{"event":"button:done","to":"done"}]},
+    "done":{"terminal":true}
+  }
+}

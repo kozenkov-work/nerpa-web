@@ -1,0 +1,101 @@
+{
+  "id":"button","title":"Свет по кнопке","version":3,"editor":"blocks-code","start":"setup",
+  "interactions":{
+    "pins":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"setup","all":[
+        {"findBlock":{"type":"pins-pinMode","fields":{"name":{"$regex":"^кнопка$","$flags":"i"},"pin":"19","mode":3},"bind":"key"}},
+        {"findBlock":{"type":"pins-pinMode","fields":{"name":{"$regex":"^холл$","$flags":"i"},"pin":"21","mode":1},"bind":"hall"}}
+      ]},"to":"append"},
+      {"event":"command:rejected","match":{"type":"block:remove"},"to":"keep"},
+      {"event":"command:rejected","to":"pinHelp"}]},
+    "append":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"setup","all":[
+        {"flowChain":{"from":"function:tail","through":["$key","$hall"],"order":"any","to":"function:end"}}
+      ]},"to":"memory"},
+      {"event":"command:rejected","to":"appendHelp"}]},
+    "memory":{"allow":[{"type":"variable:create","match":{"name":{"$regex":"^(сейчас|было|свет)$","$flags":"i"},"variableType":"boolean"}}],"transitions":[
+      {"event":"state:changed","when":{"all":[
+        {"variable":{"name":{"$regex":"^сейчас$","$flags":"i"},"type":"boolean"},"bind":"now"},
+        {"variable":{"name":{"$regex":"^было$","$flags":"i"},"type":"boolean"},"bind":"old"},
+        {"variable":{"name":{"$regex":"^свет$","$flags":"i"},"type":"boolean"},"bind":"light"}
+      ]},"to":"loop"},
+      {"event":"command:rejected","to":"memoryHelp"}]},
+    "sample":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"semantic":{"kind":"pin:digitalRead","pin":{"id":"$key"}},"bind":"read"}},
+        {"findBlock":{"semantic":{"kind":"variable:write","variable":{"id":"$now"}},"bind":"sample"}},
+        {"connection":["$read","value","$sample","value"]}
+      ]},"to":"negate"},
+      {"event":"command:rejected","to":"sampleHelp"}]},
+    "negate":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"semantic":{"kind":"variable:read","variable":{"id":"$old"}},"bind":"past"}},
+        {"findBlock":{"type":"operations-booleans-not","bind":"not"}},
+        {"connection":["$past","value","$not","value"]}
+      ]},"to":"edge"},
+      {"event":"command:rejected","to":"negateHelp"}]},
+    "edge":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"type":"operations-booleans-and","bind":"and"}},
+        {"connection":["$not","result","$and","a","b"]},
+        {"findBlock":{"semantic":{"kind":"variable:read","variable":{"id":"$now"}},"bind":"present"}},
+        {"connection":["$present","value","$and","a","b"]}
+      ]},"to":"toggle"},
+      {"event":"command:rejected","match":{"blockType":"operations-booleans-or"},"to":"both"},
+      {"event":"command:rejected","to":"edgeHelp"}]},
+    "toggle":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"type":"operations-compare-ne","bind":"ne"}},
+        {"connection":["$and","result","$ne","a","b"]},
+        {"findBlock":{"semantic":{"kind":"variable:read","variable":{"id":"$light"}},"bind":"previous"}},
+        {"connection":["$previous","value","$ne","a","b"]},
+        {"findBlock":{"semantic":{"kind":"variable:write","variable":{"id":"$light"}},"bind":"save"}},
+        {"connection":["$ne","result","$save","value"]}
+      ]},"to":"outputs"},
+      {"event":"command:rejected","to":"invert"}]},
+    "outputs":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"semantic":{"kind":"variable:write","variable":{"id":"$old"}},"bind":"remember"}},
+        {"findBlock":{"semantic":{"kind":"variable:read","variable":{"id":"$now"}},"bind":"copy"}},
+        {"connection":["$copy","value","$remember","value"]},
+        {"findBlock":{"semantic":{"kind":"pin:digitalWrite","pin":{"id":"$hall"}},"bind":"out"}},
+        {"findBlock":{"semantic":{"kind":"variable:read","variable":{"id":"$light"}},"bind":"result"}},
+        {"connection":["$result","value","$out","value"]}
+      ]},"to":"flow"},
+      {"event":"command:rejected","to":"outputsHelp"}]},
+    "flow":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"flowChain":{"from":"function:tail","through":["$sample","$save","$remember","$out"],"order":"any","before":[["$sample","$save"],["$save","$remember"],["$save","$out"]],"to":"function:end"}}
+      ]},"to":"predict"},
+      {"event":"command:rejected","to":"flowHelp"}]}
+  },
+  "nodes":{
+    "setup":{"pose":"pointing","content":[{"type":"text","value":"Открой вкладку «Инициализация». Добавим к дому лампу в прихожей."}],"transitions":[{"event":"state:changed","when":{"activeFunction":"setup"},"to":"pins"}]},
+    "pins":{"pose":"happy","interaction":"pins","content":[{"type":"text","value":"Одно нажатие зажжёт лампу, следующее погасит. В «Инициализации» настрой «холл» 21 как «Выход». От кнопки сигнал идёт к плате, поэтому для пина «кнопка» 19 выбери «Вход с подтяжкой к земле». Тогда отпущенная кнопка даст 0."},{"type":"button","label":"А при нажатии?","event":"hint"}],"transitions":[{"event":"button:hint","to":"pinHelp"}]},
+    "keep":{"pose":"thinking","interaction":"pins","content":[{"type":"text","value":"Оставь прежние настройки на месте, иначе огни потеряют свои выходы. Для кнопки и лампы нужны два новых пина."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"pins"}]},
+    "pinHelp":{"pose":"pointing","interaction":"pins","content":[{"type":"text","value":"Представь, что нажатая кнопка соединяет вход с питанием. Получаем 1. Когда контакт разомкнут, подтяжка к земле возвращает 0. На пине 19 выбери «Вход с подтяжкой к земле», а для лампы 21 оставь «Выход»."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"pins"}]},
+    "append":{"pose":"pointing","interaction":"append","content":[{"type":"text","value":"Теперь есть вход и выход. Вставь обе настройки перед концом функции. От «След» последней прежней настройки веди провод к «Пред» любой новой. Старый провод заменится. Пройди через вторую настройку и вернись к концу функции."},{"type":"button","label":"Как найти последний блок?","event":"hint"}],"transitions":[{"event":"button:hint","to":"appendHelp"}]},
+    "appendHelp":{"pose":"thinking","interaction":"append","content":[{"type":"text","value":"Проследи путь от начала функции по проводам. После всех прежних настроек должны идти «кнопка» и «холл» в любом порядке, затем «Конец функции»."}]},
+    "memory":{"pose":"thinking","interaction":"memory","content":[{"type":"text","value":"У кнопки два состояния — нажата или отпущена. Их удобно хранить как «Истинно» и «Ложно». Создай три переменные типа «Логическое». «сейчас» и «было» запомнят кнопку на этом и прошлом кругах, а «свет» — горит ли лампа."},{"type":"button","label":"Как создать?","event":"hint"}],"transitions":[
+      {"event":"button:hint","to":"memoryHelp"}]},
+    "memoryHelp":{"pose":"pointing","interaction":"memory","content":[{"type":"text","value":"У кнопки и лампы по два состояния. Вверху в «Переменных» нажми «Добавить», выбери «Логическое». Нужны «сейчас», «было» и «свет»."}]},
+    "loop":{"pose":"pointing","content":[{"type":"text","value":"Закрой окно переменных. Открой вкладку «Цикл», чтобы опрашивать кнопку каждый круг."}],"transitions":[{"event":"state:changed","when":{"activeFunction":"loop"},"to":"sample"}]},
+    "sample":{"pose":"pointing","interaction":"sample","content":[{"type":"text","value":"В «Цикле» прочтём кнопку один раз за круг. В «Пины» → «Для чтения» возьми «Цифровое чтение» для кнопки. При нажатии оно даст «Истинно». Соедини его с «Записать: сейчас», чтобы сохранить этот снимок."},{"type":"button","label":"Как провести провод?","event":"hint"}],"transitions":[{"event":"button:hint","to":"sampleHelp"}]},
+    "sampleHelp":{"pose":"pointing","interaction":"sample","content":[{"type":"text","value":"В «Пины» → «Для чтения» возьми «Цифровое чтение» для кнопки 19. Подай его «Значение» на «Значение» блока «Переменные» → «Записать: сейчас»."}]},
+    "negate":{"pose":"thinking","interaction":"negate","content":[{"type":"text","value":"Снимок готов. Чтобы заметить начало нажатия, спросим, была ли кнопка отпущена на прошлом круге. В «Операции» → «Логические» возьми «Не». Подключи к нему «Прочитать: было». «Не» меняет ответ на противоположный."},{"type":"button","label":"Покажи пример","event":"hint"}],"transitions":[{"event":"button:hint","to":"negateHelp"}]},
+    "negateHelp":{"pose":"pointing","interaction":"negate","content":[{"type":"text","value":"Если кнопку не нажимали, в «было» хранится «Ложно». Блок «Не» превратит его в «Истинно». Соедини выход «Значение» блока «Прочитать: было» со входом «Значение» блока «Не»."}]},
+    "edge":{"pose":"pointing","interaction":"edge","content":[{"type":"text","value":"«Не» отвечает, была ли кнопка отпущена. Новое нажатие есть, когда раньше она была отпущена и сейчас нажата. Возьми «Операции» → «Логические» → «И». Подай на его входы результат «Не» и «Прочитать: сейчас» в любом порядке."},{"type":"button","label":"Что будет при удержании?","event":"hint"}],"transitions":[{"event":"button:hint","to":"edgeHelp"}]},
+    "both":{"pose":"thinking","interaction":"edge","content":[{"type":"text","value":"Блоку «Или» хватило бы одного признака. Тогда лампа переключалась бы и при удержании кнопки. Для двух признаков сразу нужен блок «И»."},{"type":"button","label":"Как соединить?","event":"hint"}],"transitions":[{"event":"button:hint","to":"edgeHelp"}]},
+    "edgeHelp":{"pose":"pointing","interaction":"edge","content":[{"type":"text","value":"Подключи «Результат» блока «Не» к А блока «И», а «Прочитать: сейчас» к Б. Когда держишь кнопку, на А приходит «Ложно». Этого достаточно, чтобы «И» ответил «Ложно»."}]},
+    "toggle":{"pose":"thinking","interaction":"toggle","content":[{"type":"text","value":"«И» даст «Истинно» только в начале нажатия. В «Операции» → «Сравнение» возьми «Не равно». Оно отвечает «Истинно», когда входы разные. Сравни результат «И» с «Прочитать: свет» и передай ответ в «Записать: свет»."},{"type":"button","label":"Почему свет переключится?","event":"hint"}],"transitions":[{"event":"button:hint","to":"invert"}]},
+    "invert":{"pose":"pointing","interaction":"toggle","content":[{"type":"text","value":"Подключи «Прочитать: свет» и результат «И» к «Операции» → «Сравнение» → «Не равно». При сравнении с «Ложно» свет останется прежним, с «Истинно» — поменяется. Подай результат на «Значение» блока «Записать: свет»."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"toggle"}]},
+    "outputs":{"pose":"happy","interaction":"outputs","content":[{"type":"text","value":"При новом нажатии «Не равно» меняет свет на противоположный, а между нажатиями сохраняет его. Подготовь две пары блоков. Скопируй «сейчас» в «было» для следующего круга и передай «свет» на выход «холл»."},{"type":"button","label":"Какие нужны пары?","event":"hint"}],"transitions":[{"event":"button:hint","to":"outputsHelp"}]},
+    "outputsHelp":{"pose":"pointing","interaction":"outputs","content":[{"type":"text","value":"Добавь новые чтения. Соедини «Прочитать: сейчас» с «Записать: было», а «Прочитать: свет» — с «Значением» цифровой записи для пина «холл»."}]},
+    "flow":{"pose":"thinking","interaction":"flow","content":[{"type":"text","value":"Продли поток после огней. Сначала запиши «сейчас», затем «свет». После этого обнови «было» и выход «холл» в любом порядке и заверши цепочку."},{"type":"button","label":"Почему такой порядок?","event":"hint"}],"transitions":[{"event":"button:hint","to":"flowHelp"}]},
+    "flowHelp":{"pose":"pointing","interaction":"flow","content":[{"type":"text","value":"Если сразу обновить «было», оба снимка совпадут и нажатие исчезнет. От последней записи огней веди «След» к «Пред» записи «сейчас», дальше к «свет», «было», «холл» и концу функции."}]},
+    "predict":{"pose":"thinking","content":[{"type":"text","value":"Представь пять кругов. Для кнопки 19 по очереди вводим 0, 1, 1, 0, 1. Сколько раз изменится свет на выходе 21?"},{"type":"button","label":"Дважды","event":"yes"},{"type":"button","label":"Трижды","event":"no"}],"transitions":[{"event":"button:yes","to":"finish"},{"event":"button:no","to":"held"}]},
+    "held":{"pose":"thinking","content":[{"type":"text","value":"Две единицы подряд означают, что кнопку держат. Посчитай только переходы с 0 на 1."},{"type":"button","label":"Ещё раз","event":"back"}],"transitions":[{"event":"button:back","to":"predict"}]},
+    "finish":{"pose":"happy","content":[{"type":"text","value":"Да! Первое нажатие включит свет, после отпускания он останется гореть. Второе нажатие погасит лампу. Теперь дом помнит, что происходило на прошлом круге."},{"type":"button","label":"Завершить","event":"done"}],"transitions":[{"event":"button:done","to":"done"}]},
+    "done":{"terminal":true}
+  }
+}

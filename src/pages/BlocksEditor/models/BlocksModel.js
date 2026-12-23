@@ -62,7 +62,7 @@ const BlocksModel = createModel(() => {
 
         const { [id]: removed, ...rest } = positions.value;
         positions.value = rest;
-        return { type: "block:removed", cause, id };
+        return { type: "block:removed", cause, id, blockType: block.type };
       });
     },
     create(type, cause = "user", position = { x: 400, y: 100 }) {

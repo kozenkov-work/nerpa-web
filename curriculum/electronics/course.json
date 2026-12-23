@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "electronics",
+  "title": "Основы электроники",
+  "projects": [
+    { "id": "led", "title": "Светодиод", "illustration": "led.svg", "lessons": ["first-pin"] }
+  ]
+}

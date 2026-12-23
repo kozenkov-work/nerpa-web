@@ -8,6 +8,7 @@ import { notify } from "@/shared/components/ui/Notification";
 import { projectTypes } from "@/core/consts/projectTypes.js";
 import projectsModel from "../../models/ProjectsModel.js";
 import { CardSection } from "./CardSection.jsx";
+import { Courses } from "./Courses.jsx";
 import { documentationCards } from "./documentationCards.js";
 import { NewProjectModal } from "./NewProjectModal.jsx";
 import "./style.scss";
@@ -54,8 +55,9 @@ export function Home() {
 
   return (
     <div className="home">
+      <Courses />
       <CardSection id="projects-title" title="Проекты" heading="h1">
-          {projectsModel.projects.value.map((project) => {
+          {projectsModel.projects.value.filter((project) => !project.practice).map((project) => {
             const category = Object.hasOwn(projectTypes, project.type) ? projectTypes[project.type] : null;
             return (
               <div key={project.id} className="project-card saved-project">

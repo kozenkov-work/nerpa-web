@@ -1,0 +1,136 @@
+{
+  "version": 2,
+  "id": "first-pin",
+  "title": "Знакомство с пинами",
+  "editor": "blocks-code",
+  "start": "intro",
+  "interactions": {
+    "create-pin": {
+      "highlight": "palette:pins-pinMode",
+      "allow": [{ "type": "block:create", "match": { "blockType": "pins-pinMode" } }],
+      "transitions": [
+        { "event": "command:rejected", "match": { "type": "block:remove" }, "to": "explain-delete" },
+        { "event": "command:rejected", "match": { "type": "block:create" }, "to": "explain-wrong-block" },
+        { "event": "command:rejected", "to": "explain-other" },
+        {
+          "event": "block:created",
+          "match": { "blockType": "pins-pinMode" },
+          "capture": { "pinBlock": "id" },
+          "to": "name-pin"
+        }
+      ]
+    },
+    "rename": {
+      "highlight": "block:$pinBlock:name",
+      "allow": [{ "type": "block:update", "match": { "id": "$pinBlock" }, "patchKeys": ["name"] }],
+      "transitions": [
+        { "event": "block:updated", "match": { "id": "$pinBlock", "patch": { "name": "led" } }, "to": "finish" },
+        { "event": "command:rejected", "to": "rename-error" }
+      ]
+    }
+  },
+  "nodes": {
+    "intro": {
+      "pose": "happy",
+      "content": [
+        { "type": "text", "value": "Привет! Чтобы управлять светодиодом, сначала дадим имя пину — выводу платы." },
+        { "type": "button", "label": "Погнали!", "event": "begin" }
+      ],
+      "transitions": [{ "event": "button:begin", "to": "create-pin" }]
+    },
+    "create-pin": {
+      "interaction": "create-pin",
+      "pose": "pointing",
+      "content": [
+        { "type": "text", "value": "Открой раздел «Пины» и добавь блок «Инициализация пина»." },
+        { "type": "button", "label": "Подсказка", "event": "help" }
+      ],
+      "transitions": [{ "event": "button:help", "to": "explain-pin" }]
+    },
+    "explain-pin": {
+      "interaction": "create-pin",
+      "pose": "thinking",
+      "content": [
+        { "type": "text", "value": "Этот блок задаёт режим пина. Чтобы управлять светодиодом, пин должен работать как выход." },
+        { "type": "button", "label": "Где его найти?", "event": "where" },
+        { "type": "button", "label": "Понятно", "event": "back" }
+      ],
+      "transitions": [
+        { "event": "button:where", "to": "show-category" },
+        { "event": "button:back", "to": "create-pin" }
+      ]
+    },
+    "show-category": {
+      "interaction": "create-pin",
+      "pose": "pointing",
+      "content": [
+        { "type": "text", "value": "В палитре слева нажми «Пины», затем «Инициализация пина»." },
+        { "type": "button", "label": "Назад", "event": "back" }
+      ],
+      "transitions": [{ "event": "button:back", "to": "explain-pin" }]
+    },
+    "explain-delete": {
+      "interaction": "create-pin",
+      "pose": "thinking",
+      "content": [
+        { "type": "text", "value": "Оставь блоки на месте. Чтобы задать режим пина, нужно добавить ещё один блок — «Инициализация пина»." },
+        { "type": "button", "label": "К заданию", "event": "back" }
+      ],
+      "transitions": [{ "event": "button:back", "to": "create-pin" }]
+    },
+    "explain-wrong-block": {
+      "interaction": "create-pin",
+      "pose": "pointing",
+      "content": [
+        { "type": "text", "value": "У выбранного блока другая задача. Для настройки режима выбери «Инициализация пина» в разделе «Пины»." },
+        { "type": "button", "label": "К заданию", "event": "back" }
+      ],
+      "transitions": [{ "event": "button:back", "to": "create-pin" }]
+    },
+    "explain-other": {
+      "interaction": "create-pin",
+      "pose": "neutral",
+      "content": [
+        { "type": "text", "value": "Это действие пока недоступно. Сначала добавь блок «Инициализация пина»." },
+        { "type": "button", "label": "К заданию", "event": "back" }
+      ],
+      "transitions": [{ "event": "button:back", "to": "create-pin" }]
+    },
+    "name-pin": {
+      "interaction": "rename",
+      "pose": "neutral",
+      "content": [
+        { "type": "text", "value": "Назови пин led." },
+        { "type": "button", "label": "Подсказка", "event": "help" }
+      ],
+      "transitions": [{ "event": "button:help", "to": "rename-help" }]
+    },
+    "rename-help": {
+      "interaction": "rename",
+      "pose": "pointing",
+      "content": [
+        { "type": "text", "value": "В поле «Имя» добавленного блока напиши led маленькими латинскими буквами." },
+        { "type": "button", "label": "Понятно", "event": "back" }
+      ],
+      "transitions": [{ "event": "button:back", "to": "name-pin" }]
+    },
+    "rename-error": {
+      "interaction": "rename",
+      "pose": "thinking",
+      "content": [
+        { "type": "text", "value": "Сейчас можно изменить только имя добавленного пина. Введи led в подсвеченное поле." },
+        { "type": "button", "label": "К заданию", "event": "back" }
+      ],
+      "transitions": [{ "event": "button:back", "to": "name-pin" }]
+    },
+    "finish": {
+      "pose": "happy",
+      "content": [
+        { "type": "text", "value": "Отлично! Теперь к пину можно обращаться по имени led." },
+        { "type": "button", "label": "Завершить", "event": "finish" }
+      ],
+      "transitions": [{ "event": "button:finish", "to": "done" }]
+    },
+    "done": { "terminal": true }
+  }
+}

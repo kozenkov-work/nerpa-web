@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "smart-home",
+  "title": "Умный дом",
+  "projects": [
+    {
+      "id": "house",
+      "title": "Умный дом",
+      "illustration": "house.svg",
+      "lessons": ["lights", "button", "nightlight", "alarm"]
+    }
+  ]
+}

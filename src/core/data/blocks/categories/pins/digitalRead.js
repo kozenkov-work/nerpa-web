@@ -11,7 +11,7 @@ export default {
       type: "boolean",
     },
   },
-  fields: [{ name: "pin", type: "number", defaultValue: 0 }],
+  fields: [{ name: "pin", label: "Номер пина", type: "number", defaultValue: 0 }],
   fabric: (block) => {
     return { ...block, pin: 0 };
   },

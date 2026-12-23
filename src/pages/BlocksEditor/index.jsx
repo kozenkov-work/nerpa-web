@@ -5,6 +5,7 @@ import Playground from "./components/Playground";
 import NewBlockPanel from "./components/NewBlockPanel";
 import FunctionTabs from "./components/FunctionTabs";
 import ProgramModal from "@/shared/components/editor/ProgramModal/index.jsx";
+import { LessonCoach, LessonTarget } from "@/shared/components/editor/LessonCoach/index.jsx";
 import VariableModal from "./components/VariableModal";
 import projectsModel from "../../models/ProjectsModel.js";
 import functionsModel from "./models/FunctionsModel";
@@ -21,7 +22,7 @@ import { canUndo, loadUndo, undo } from "./undo";
 import { useEditorErrors } from "./hooks/useEditorErrors.jsx";
 import "./style.scss";
 
-export function BlocksEditor() {
+export function BlocksEditor({ session }) {
   const { params } = useRoute();
   const [loadedId, setLoadedId] = useState(null);
   const playgroundRef = useRef(null);
@@ -48,12 +49,14 @@ export function BlocksEditor() {
     if (!project) return;
 
     const save = () => projectsModel.save(functionsModel.snapshot());
+    const detach = session?.attach(save);
     window.addEventListener("pagehide", save);
     return () => {
-      save();
+      detach?.();
       window.removeEventListener("pagehide", save);
+      save();
     };
-  }, [params.id]);
+  }, [params.id, session]);
 
   const project = projectsModel.projects.value.find((item) => item.id === params.id);
 
@@ -76,24 +79,32 @@ export function BlocksEditor() {
   }
   if (loadedId !== project.id) return null;
 
-  return (
+  const backLabel = session ? "К курсу" : "Главная";
+  const editor = (
     <div className="project">
       <NewBlockPanel variables={project.variables} onAdd={addBlock} />
       <div className="project-workspace" ref={workspaceRef} aria-hidden="true" />
       <div className="toolbar project-toolbar" role="group" aria-label="Действия проекта">
-        <a href="/" aria-label="Главная" title="Главная">
+        <a href={session ? `/course/${session.course.value.id}` : "/"} aria-label={backLabel} title={backLabel}>
           <Icon name="home" />
         </a>
-        <ToolbarButton icon="arrow-back-up" label="Отменить последнее действие" disabled={!canUndo.value} onClick={undo} />
+        <ToolbarButton icon="arrow-back-up" label="Отменить последнее действие" disabled={!!session || !canUndo.value} onClick={undo} />
         <VariableModal project={project} />
         <ProgramModal projectName={project.name} build={buildProgram} />
-        <ProjectSettings project={project} />
+        {!session && <ProjectSettings project={project} />}
         <ToolbarButton icon="download" label="Экспортировать проект" onClick={exportProject} />
         <ErrorsModal key={project.id} projectId={project.id} />
       </div>
       <Playground playgroundRef={playgroundRef} />
       <PlaygroundToolbar playgroundRef={playgroundRef} />
       <FunctionTabs />
+      {session && <LessonCoach session={session} />}
     </div>
+  );
+  if (!session) return editor;
+  return (
+    <LessonTarget.Provider value={session.highlight.value ?? ""}>
+      {editor}
+    </LessonTarget.Provider>
   );
 }

@@ -1,6 +1,6 @@
 import { useSignal } from "@preact/signals";
 import Modal, { ModalActions } from "@/shared/components/ui/Modal";
-import Input from "@/shared/components/ui/Input";
+import { TextInput } from "@/shared/components/ui/Input";
 import Divider from "@/shared/components/ui/Divider";
 import { defaultResult, flowInput, flowOutput, hasFunctionFlow } from "@/core/data/blocks/signature";
 import { valueTypes } from "@/core/consts/valueTypes";
@@ -86,7 +86,7 @@ export function NewFunctionModal({ fn, onClose }) {
           save();
         }}
       >
-        <Input label="Имя" value={name.value} autoFocus onInput={(event) => {
+        <TextInput label="Имя" value={name.value} autoFocus onInput={(event) => {
           name.value = event.currentTarget.value;
         }} />
         <FunctionPorts inputs={inputs} result={result} withResult={withResult} withFlow={withFlow}

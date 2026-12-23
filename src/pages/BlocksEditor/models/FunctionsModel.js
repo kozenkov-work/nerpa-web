@@ -1,6 +1,6 @@
 import { computed, createModel, signal } from "@preact/signals";
 import { collectPins } from "../../../core/data/blocks/pinCategory.js";
-import { defaultResult, flowInput, flowOutput, setSignature, syncFunctionBlocks } from "../../../core/data/blocks/signature.js";
+import { defaultResult, flowInput, flowOutput, setSignature, syncFunctionBlocks, withInitialBoundaries } from "../../../core/data/blocks/signature.js";
 import blocksModel from "./BlocksModel.js";
 import projectsModel from "../../../models/ProjectsModel.js";
 import { dispatch } from "../domainBus.js";
@@ -128,14 +128,7 @@ const FunctionsModel = createModel(() => {
         const id = crypto.randomUUID();
         const next = [
           ...functions.value,
-          {
-            id,
-            name,
-            inputs,
-            outputs,
-            blocks: {},
-            positions: {},
-          },
+          withInitialBoundaries({ id, name, inputs, outputs }),
         ];
         projectsModel.fill(next);
         functions.value = next;

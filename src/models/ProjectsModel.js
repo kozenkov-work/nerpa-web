@@ -1,5 +1,6 @@
 import { createModel, signal } from "@preact/signals";
 import { BLOCKS_CODE, projectTypes } from "../core/consts/projectTypes.js";
+import { withInitialBoundaries } from "../core/data/blocks/signature.js";
 import { blockProjects } from "./projects/blockProjects.js";
 import { readProjectImport } from "./projects/importProject.js";
 import { normalizeProject } from "./projects/normalize.js";
@@ -9,14 +10,22 @@ export { variableDraft } from "./projects/variableDraft.js";
 
 const STORAGE_KEY = "projects";
 
+function newProject(metadata) {
+  const project = normalizeProject(metadata);
+  if (project.type !== BLOCKS_CODE) return project;
+  return { ...project, functions: project.functions.map(withInitialBoundaries) };
+}
+
+// Delete
 function seed() {
   return [
     { id: "6f1c0a2e-4b7d-4e1a-9c33-1a8e5d0b7f21", name: "Светодиод" },
     { id: "b3e91d44-8a26-4f0c-a7d5-2c6b9e14f803", name: "Термометр" },
-  ].map((project) => normalizeProject({ ...project, activeId: "setup", functions: [] }));
+  ].map(newProject);
 }
 
 const ProjectsModel = createModel((storage) => {
+  //TODO: make one projects repository
   const stored = storage?.getItem(STORAGE_KEY);
   const projects = signal((stored ? JSON.parse(stored) : seed()).map(normalizeProject));
   const currentId = signal(null);
@@ -44,10 +53,10 @@ const ProjectsModel = createModel((storage) => {
     currentId,
     ...blockProjects({ projects, currentId, currentProject, persist }),
     ...pythonProjects({ projects, persist }),
-    create(name, type = BLOCKS_CODE) {
+    create(name, type = BLOCKS_CODE, practice) {
       const title = name.trim();
       if (!title || !Object.hasOwn(projectTypes, type)) return;
-      const project = normalizeProject({ id: crypto.randomUUID(), name: availableName(title), type });
+      const project = newProject({ id: crypto.randomUUID(), name: availableName(title), type, ...(practice && { practice }) });
       persist([...projects.value, project]);
       return project;
     },

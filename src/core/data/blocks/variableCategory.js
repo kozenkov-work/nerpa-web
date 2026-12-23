@@ -8,6 +8,7 @@ export function variableCategory(variables) {
 
   for (const { id, name, type } of variables) {
     category[`get-${id}`] = {
+      variableAccess: { id, kind: "variable:read" },
       label: `Прочитать: ${name}`,
       color: blockColors[type],
       inputs: {},
@@ -15,6 +16,7 @@ export function variableCategory(variables) {
       build: ({ lineBuilder, variableIds }) => [lineBuilder().instruction("GET").arg(variableIds[id]).line],
     };
     category[`set-${id}`] = {
+      variableAccess: { id, kind: "variable:write" },
       label: `Записать: ${name}`,
       color: blockColors[type],
       inputs: {

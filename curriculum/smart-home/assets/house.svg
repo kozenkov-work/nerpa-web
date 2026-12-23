@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 224" role="img" aria-labelledby="title">
+  <title id="title">Умный дом с тремя огнями, ночником и датчиком двери</title>
+  <rect width="360" height="224" rx="24" fill="#192749"/>
+  <path fill="#ffe5a0" d="M296 24a24 24 0 1 0 25 36 26 26 0 0 1-25-36Z"/>
+  <path stroke="#92d7ed" stroke-width="3" stroke-linecap="round" d="M42 48h10m-5-5v10m41-26h6m-3-3v6m168 15h6m-3-3v6m51 59h10m-5-5v10"/>
+  <path fill="#294572" d="M0 164Q65 118 160 159T360 143v57q0 24-24 24H24Q0 224 0 200Z"/>
+  <g stroke="#10213f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#e1efff" d="M83 100l97-68 97 68v88H83Z"/>
+    <path fill="#61cfcd" d="M56 100l124-84 124 84-12 16-112-76-112 76Z"/>
+    <rect x="110" y="115" width="56" height="49" rx="6" fill="#ffda77"/>
+    <path d="M138 117v44m-25-22h50"/>
+    <path fill="#4271a4" d="M196 188v-75h52v75Z"/>
+    <path stroke="#ffda77" d="M209 149v4"/>
+    <rect x="238" y="119" width="16" height="10" rx="3" fill="#ff786c"/>
+    <rect x="137" y="74" width="86" height="26" rx="13" fill="#10213f"/>
+    <path d="M45 189h270"/>
+  </g>
+  <circle cx="155" cy="87" r="8" fill="#ff786c"/>
+  <circle cx="180" cy="87" r="8" fill="#ffda77"/>
+  <circle cx="205" cy="87" r="8" fill="#65e4bc"/>
+</svg>

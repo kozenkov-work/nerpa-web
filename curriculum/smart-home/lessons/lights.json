@@ -1,0 +1,158 @@
+{
+  "id":"lights","title":"Сигнальные огни","version":3,"editor":"blocks-code","start":"welcome",
+  "interactions":{
+    "first":{"highlight":"palette:pins-pinMode","allow":[{"type":"block:create","match":{"function":"setup","blockType":"pins-pinMode"}}],"transitions":[
+      {"event":"state:changed","when":{"function":"setup","all":[{"findBlock":{"type":"pins-pinMode","fields":{"name":{"$regex":"^красный$","$flags":"i"}},"bind":"red"}}]},"to":"redName"},
+      {"event":"state:changed","when":{"function":"setup","all":[{"findBlock":{"type":"pins-pinMode","fields":{"pin":0,"mode":1},"bind":"red"}}]},"to":"redName"},
+      {"event":"command:rejected","to":"firstHelp"}]},
+    "redName":{"highlight":"block:$red:name","allow":[{"type":"block:update","match":{"function":"setup","id":"$red"},"patchKeys":["name"]}],"transitions":[
+      {"event":"state:changed","when":{"function":"setup","all":[{"blockFields":{"id":"$red","fields":{"name":{"$regex":"^красный$","$flags":"i"}}}}]},"to":"redNumber"},
+      {"event":"command:rejected","to":"redName"}]},
+    "redNumber":{"highlight":"block:$red:pin","allow":[{"type":"block:update","match":{"function":"setup","id":"$red"},"patchKeys":["pin"]}],"transitions":[
+      {"event":"state:changed","when":{"function":"setup","all":[{"blockFields":{"id":"$red","fields":{"pin":"16"}}}]},"to":"redMode"},
+      {"event":"command:rejected","to":"redNumber"}]},
+    "redMode":{"highlight":"block:$red:mode","allow":[{"type":"block:update","match":{"function":"setup","id":"$red"},"patchKeys":["mode"]}],"transitions":[
+      {"event":"state:changed","when":{"function":"setup","all":[{"blockFields":{"id":"$red","fields":{"mode":1}}}]},"to":"pair"}]},
+    "pair":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"setup","all":[
+        {"findBlock":{"type":"pins-pinMode","fields":{"name":{"$regex":"^ж[её]лтый$","$flags":"i"},"pin":"17","mode":1},"bind":"amber"}},
+        {"findBlock":{"type":"pins-pinMode","fields":{"name":{"$regex":"^зел[её]ный$","$flags":"i"},"pin":"18","mode":1},"bind":"green"}}
+      ]},"to":"pins"},
+      {"event":"command:rejected","to":"pairHelp"}]},
+    "pins":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"setup","all":[
+        {"flowChain":{"from":"function:start","through":["$red","$amber","$green"],"order":"any","to":"function:end"}}
+      ]},"to":"memory"},
+      {"event":"command:rejected","to":"pinsWire"}]},
+    "memory":{"allow":[{"type":"variable:create","match":{"name":{"$regex":"^такт$","$flags":"i"},"variableType":"int"}}],"transitions":[
+      {"event":"state:changed","when":{"variable":{"name":{"$regex":"^такт$","$flags":"i"},"type":"int"},"bind":"phase"},"to":"loop"},
+      {"event":"command:rejected","to":"memoryHelp"}]},
+    "clock":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"type":"time-timeMillis","bind":"ms"}},
+        {"findBlock":{"type":"consts-int","fields":{"value":"1000"},"bind":"second"}},
+        {"findBlock":{"type":"operations-arithmetic-div","bind":"div"}},
+        {"connection":["$ms","value","$div","a"]},{"connection":["$second","value","$div","b"]}
+      ]},"to":"remainder"},
+      {"event":"command:rejected","match":{"blockType":"time-timeDelay"},"to":"delay"},
+      {"event":"command:rejected","to":"clockHelp"}]},
+    "remainder":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"type":"consts-int","fields":{"value":"3"},"bind":"three"}},
+        {"findBlock":{"type":"operations-arithmetic-mod","bind":"mod"}},
+        {"connection":["$div","result","$mod","a"]},{"connection":["$three","value","$mod","b"]},
+        {"findBlock":{"semantic":{"kind":"variable:write","variable":{"id":"$phase"}},"bind":"set"}},
+        {"connection":["$mod","result","$set","value"]}
+      ]},"to":"read"},
+      {"event":"command:rejected","to":"remainderHelp"}]},
+    "read":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[{"findBlock":{"semantic":{"kind":"variable:read","variable":{"id":"$phase"}},"bind":"v0"}}]},"to":"zero"},
+      {"event":"command:rejected","to":"readHelp"}]},
+    "zero":{"practice":true,"allow":[],"highlight":"palette:consts-int","transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[{"findBlock":{"type":"consts-int","fields":{"value":0},"bind":"n0"}}]},"to":"equal"},
+      {"event":"command:rejected","to":"zeroHelp"}]},
+    "equal":{"practice":true,"allow":[],"highlight":"palette:operations-compare-eq","transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[{"findBlock":{"type":"operations-compare-eq","bind":"eq0"}}]},"to":"a"},
+      {"event":"command:rejected","to":"equalHelp"}]},
+    "a":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[{"connection":["$v0","value","$eq0","a"]}]},"to":"b"},
+      {"event":"command:rejected","to":"aHelp"}]},
+    "b":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[{"connection":["$n0","value","$eq0","b"]}]},"to":"write"},
+      {"event":"command:rejected","to":"bHelp"}]},
+    "write":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[{"findBlock":{"semantic":{"kind":"pin:digitalWrite","pin":{"id":"$red"}},"bind":"w0"}}]},"to":"signal"},
+      {"event":"command:rejected","to":"writeHelp"}]},
+    "signal":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[{"connection":["$eq0","result","$w0","value"]}]},"to":"yellow"},
+      {"event":"command:rejected","to":"signalHelp"}]},
+    "yellow":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"semantic":{"kind":"pin:digitalWrite","pin":{"id":"$amber"}},"bind":"w1"}},
+        {"findBlock":{"type":"operations-compare-eq","bind":"eq1"}},
+        {"connection":["$eq1","result","$w1","value"]},
+        {"findBlock":{"semantic":{"kind":"variable:read","variable":{"id":"$phase"}},"bind":"v1"}},
+        {"findBlock":{"type":"consts-int","fields":{"value":"1"},"bind":"n1"}},
+        {"connection":["$v1","value","$eq1","a","b"]},{"connection":["$n1","value","$eq1","a","b"]}
+      ]},"to":"green"},
+      {"event":"command:rejected","match":{"fromId":"$v0"},"to":"busyRed"},
+      {"event":"command:rejected","to":"yellowHelp"}]},
+    "green":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"semantic":{"kind":"pin:digitalWrite","pin":{"id":"$green"}},"bind":"w2"}},
+        {"findBlock":{"type":"operations-compare-eq","bind":"eq2"}},
+        {"connection":["$eq2","result","$w2","value"]},
+        {"findBlock":{"semantic":{"kind":"variable:read","variable":{"id":"$phase"}},"bind":"v2"}},
+        {"findBlock":{"type":"consts-int","fields":{"value":"2"},"bind":"n2"}},
+        {"connection":["$v2","value","$eq2","a","b"]},{"connection":["$n2","value","$eq2","a","b"]}
+      ]},"to":"flow"},
+      {"event":"command:rejected","match":{"type":"block:connect"},"to":"busy"},
+      {"event":"command:rejected","to":"greenHelp"}]},
+    "flow":{"practice":true,"allow":[],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"flowChain":{"from":"function:start","through":["$set","$w0","$w1","$w2"],"order":"any","before":[["$set","$w0"],["$set","$w1"],["$set","$w2"]],"to":"function:end"}}
+      ]},"to":"predict"},
+      {"event":"command:rejected","to":"flowHelp"}]}
+  },
+  "nodes":{
+    "welcome":{"pose":"happy","content":[{"type":"text","value":"Над дверью нашего дома три огня. Пусть каждую секунду загорается следующий — красный, жёлтый, зелёный, и так по кругу. Начнём с красного!"},{"type":"button","label":"Начнём","event":"go"}],"transitions":[{"event":"button:go","to":"setup"}]},
+    "setup":{"pose":"pointing","content":[{"type":"text","value":"Открой вкладку «Инициализация». Здесь мы подготовим огни к работе."}],"transitions":[{"event":"state:changed","when":{"activeFunction":"setup"},"to":"first"}]},
+    "first":{"pose":"pointing","interaction":"first","content":[{"type":"text","value":"Пин — это контакт платы. Через него программа управляет огнём. Во вкладке «Инициализация» настроим контакт один раз при запуске. Слева открой «Пины» и нажми «Инициализация пина»."}]},
+    "firstHelp":{"pose":"pointing","interaction":"first","content":[{"type":"text","value":"«Начало функции» и «Конец функции» ещё понадобятся. На вкладке «Инициализация» добавь между ними новый блок из раздела «Пины» — «Инициализация пина». Место выбирай сам."}]},
+    "redName":{"pose":"pointing","interaction":"redName","content":[{"type":"text","value":"Дадим пину имя, чтобы потом легко найти нужный огонь в палитре. В поле «Имя» нового блока напиши «красный» без кавычек."}]},
+    "redNumber":{"pose":"pointing","interaction":"redNumber","content":[{"type":"text","value":"Теперь у огня есть имя. А как плате узнать, какой контакт использовать? В поле «Номер пина» введи 16. К этому контакту в нашем доме подключён красный огонь."}]},
+    "redMode":{"pose":"pointing","interaction":"redMode","content":[{"type":"text","value":"Сигнал должен идти от платы к огню. В списке «Режим» у красного пина выбери «Выход»."}]},
+    "pair":{"pose":"happy","interaction":"pair","content":[{"type":"text","value":"Посмотри на «Режим» красного пина. Уже стоит «Выход» — плата сможет посылать сигнал огню. Добавь ещё две «Инициализации пина» в том же режиме. Назови их «жёлтый» и «зелёный». Жёлтому дай номер 17, зелёному — 18."},{"type":"button","label":"Напомни, как настроить","event":"hint"}],"transitions":[{"event":"button:hint","to":"pairHelp"}]},
+    "pairHelp":{"pose":"pointing","interaction":"pair","content":[{"type":"text","value":"В разделе «Пины» выбери «Инициализация пина» для каждого нового огня. Проверь пары «Имя» и «Номер пина» — «жёлтый» 17, «зелёный» 18. У обоих оставь «Выход». Провода добавим дальше."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"pair"}]},
+    "pins":{"pose":"pointing","interaction":"pins","content":[{"type":"text","value":"Все три выхода готовы. Провод потока показывает, что выполнить дальше. Тяни его от кружка «След» одного блока к «Пред» другого. Соедини «Начало функции» через все три настройки с блоком «Конец функции». Порядок цветов любой."},{"type":"button","label":"Как начать цепочку?","event":"hint"}],"transitions":[{"event":"button:hint","to":"pinsWire"}]},
+    "pinsWire":{"pose":"pointing","interaction":"pins","content":[{"type":"text","value":"Зажми «След» у начала функции и отпусти на «Пред» любой настройки. Из её «След» веди провод к следующей. Пройди через все три по одному разу и закончи на «Пред» конца функции. Положение блоков ничего не меняет."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"pins"}]},
+    "memory":{"pose":"thinking","interaction":"memory","content":[{"type":"text","value":"При запуске программа подготовит все три выхода. Чей черёд гореть, запомним в переменной — ячейке с именем. Вверху открой «Переменные» → «Добавить». Введи название «такт», выбери тип «Целое» и нажми «Создать»."},{"type":"button","label":"Что такое такт?","event":"hint"}],"transitions":[{"event":"button:hint","to":"memoryHelp"}]},
+    "memoryHelp":{"pose":"pointing","interaction":"memory","content":[{"type":"text","value":"В каждый момент в памяти одно число. 0 — черёд красного, 1 — жёлтого, 2 — зелёного. Поэтому для переменной «такт» в поле «Тип» выбери «Целое» и нажми «Создать»."}]},
+    "loop":{"pose":"pointing","content":[{"type":"text","value":"Закрой окно переменных и открой «Цикл». Здесь программа будет снова и снова узнавать время."}],"transitions":[{"event":"state:changed","when":{"activeFunction":"loop"},"to":"clock"}]},
+    "clock":{"pose":"thinking","interaction":"clock","content":[{"type":"text","value":"В «Цикле» посчитаем полные секунды. В секунде 1000 миллисекунд. Возьми «Операции» → «Арифметика» → «Деление». Оно делит А на Б. Провода здесь передают числа. На А подключи «Время с запуска (мс)», на Б — «Целое» с числом 1000."},{"type":"button","label":"Где найти блоки?","event":"hint"}],"transitions":[{"event":"button:hint","to":"clockHelp"}]},
+    "delay":{"pose":"thinking","interaction":"clock","content":[{"type":"text","value":"Пауза остановила бы весь дом. Будем смотреть на часы, чтобы потом успевать ещё и замечать нажатия кнопки."},{"type":"button","label":"Как читать часы?","event":"hint"}],"transitions":[{"event":"button:hint","to":"clockHelp"}]},
+    "clockHelp":{"pose":"pointing","interaction":"clock","content":[{"type":"text","value":"Провода здесь передают числа. В «Операции» → «Арифметика» возьми «Деление». К А протяни провод от «Время» → «Время с запуска (мс)». К Б подключи «Значения» → «Целое» с числом 1000."},{"type":"button","label":"Почему важен порядок?","event":"more"}],"transitions":[{"event":"button:more","to":"secondsHelp"}]},
+    "secondsHelp":{"pose":"thinking","interaction":"clock","content":[{"type":"text","value":"Например, 2500 мс — это две полные секунды и ещё половина. Делим 2500 на 1000, целый результат — 2. Проверь входы «Деления» — время на А, тысяча на Б."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"clock"}]},
+    "remainder":{"pose":"happy","interaction":"remainder","content":[{"type":"text","value":"Получились секунды! В «Арифметике» возьми «Остаток». Подай результат «Деления» на А, новое «Целое» с числом 3 на Б. После каждой тройки секунд остаток снова 0. Чтобы запомнить его, подключи «Результат» остатка к «Значению» блока «Переменные» → «Записать: такт»."},{"type":"button","label":"Как работает остаток?","event":"hint"}],"transitions":[{"event":"button:hint","to":"remainderHelp"}]},
+    "remainderHelp":{"pose":"thinking","interaction":"remainder","content":[{"type":"text","value":"За 5 секунд прошла одна тройка и осталось 2 секунды. На шестой секунде троек уже две, остаток 0. Подключи секунды к А блока «Остаток», тройку к Б, а ответ передай в «Записать: такт»."},{"type":"button","label":"Как записать ответ?","event":"more"}],"transitions":[{"event":"button:more","to":"storeHelp"}]},
+    "storeHelp":{"pose":"pointing","interaction":"remainder","content":[{"type":"text","value":"В палитре слева открой «Переменные». Выбери «Записать: такт». Из «Результата» блока «Остаток» веди провод на «Значение» записи. «Пред» и «След» оставь для потока."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"remainder"}]},
+    "read":{"pose":"happy","interaction":"read","content":[{"type":"text","value":"Запись сохранит один из трёх номеров — 0, 1 или 2. Красный огонь должен гореть на нуле. Чтобы узнать число в памяти, в «Переменных» слева выбери «Прочитать: такт»."}],"transitions":[
+      {"event":"state:changed","when":{"function":"loop","all":[
+        {"findBlock":{"semantic":{"kind":"pin:digitalWrite","pin":{"id":"$red"}},"bind":"w0"}},
+        {"findBlock":{"type":"operations-compare-eq","bind":"eq0"}},
+        {"connection":["$eq0","result","$w0","value"]},
+        {"findBlock":{"semantic":{"kind":"variable:read","variable":{"id":"$phase"}},"bind":"v0"}},
+        {"connection":["$v0","value","$eq0","a","b"]},
+        {"findBlock":{"type":"consts-int","fields":{"value":0},"bind":"n0"}},
+        {"connection":["$n0","value","$eq0","a","b"]}
+      ]},"to":"yellow"}]},
+    "readHelp":{"pose":"pointing","interaction":"read","content":[{"type":"text","value":"Запись уже есть. Чтобы получить число из неё, добавь в «Цикл» именно «Прочитать: такт»."}]},
+    "zero":{"pose":"pointing","interaction":"zero","content":[{"type":"text","value":"Теперь зададим номер красного огня. Возьми «Значения» → «Целое» и оставь 0."}]},
+    "zeroHelp":{"pose":"pointing","interaction":"zero","content":[{"type":"text","value":"Нужен отдельный ноль. В палитре «Цикла» открой «Значения» и нажми «Целое»."}]},
+    "equal":{"pose":"thinking","interaction":"equal","content":[{"type":"text","value":"Как спросить, совпадают ли числа? Добавь «Операции» → «Сравнение» → «Равно»."}]},
+    "equalHelp":{"pose":"pointing","interaction":"equal","content":[{"type":"text","value":"Нас интересует точное совпадение. Выбери «Равно» в разделе «Сравнение» на вкладке «Цикл»."}]},
+    "a":{"pose":"pointing","interaction":"a","content":[{"type":"text","value":"Подай текущий такт на вход А блока «Равно»."}]},
+    "aHelp":{"pose":"pointing","interaction":"a","content":[{"type":"text","value":"В «Цикле» тяни провод от «Значения» блока «Прочитать: такт» ко входу А сравнения."}]},
+    "b":{"pose":"pointing","interaction":"b","content":[{"type":"text","value":"С чем сравниваем такт? Подключи ноль ко входу Б."}]},
+    "bHelp":{"pose":"pointing","interaction":"b","content":[{"type":"text","value":"А уже получает такт. От «Целого» с нулём протяни провод к Б того же блока «Равно»."}]},
+    "write":{"pose":"pointing","interaction":"write","content":[{"type":"text","value":"Ответ сравнения включит или погасит огонь. В «Пины» → «Для записи» выбери «Цифровая запись» для пина «красный»."}]},
+    "writeHelp":{"pose":"pointing","interaction":"write","content":[{"type":"text","value":"Сравнение даёт только два ответа. В «Цикле» нужна цифровая запись именно для красного выхода 16."}]},
+    "signal":{"pose":"pointing","interaction":"signal","content":[{"type":"text","value":"Соедини «Результат» блока «Равно» со входом «Значение» цифровой записи."}]},
+    "signalHelp":{"pose":"pointing","interaction":"signal","content":[{"type":"text","value":"Вход «Пред» задаёт очередь действий. Ответ сравнения подай на «Значение» под ним."}]},
+    "yellow":{"pose":"happy","interaction":"yellow","content":[{"type":"text","value":"На нуле ответ «Истинно» зажигает красный, на 1 и 2 «Ложно» гасит его. Теперь зажги жёлтый на такте 1. Возьми «Прочитать: такт», «Целое», «Равно» и цифровую запись жёлтого выхода. Передай ей ответ сравнения."},{"type":"button","label":"Помоги с проводами","event":"hint"}],"transitions":[{"event":"button:hint","to":"yellowHelp"}]},
+    "busyRed":{"pose":"thinking","interaction":"yellow","content":[{"type":"text","value":"У этого выхода уже есть провод. Если перенести его, красный огонь потеряет сигнал. Возьми ещё один блок «Прочитать: такт»."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"yellow"}]},
+    "yellowHelp":{"pose":"pointing","interaction":"yellow","content":[{"type":"text","value":"Подключи новое чтение такта и «Целое» с числом 1 к А и Б нового блока «Равно». Их можно поменять местами. Затем передай ответ жёлтому огню."},{"type":"button","label":"Куда подать ответ?","event":"more"}],"transitions":[{"event":"button:more","to":"yellowOut"}]},
+    "yellowOut":{"pose":"pointing","interaction":"yellow","content":[{"type":"text","value":"В «Пины» → «Для записи» найди «Цифровая запись» для жёлтого выхода 17. Подай на «Значение» результат нового сравнения."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"yellow"}]},
+    "green":{"pose":"happy","interaction":"green","content":[{"type":"text","value":"Сделай то же самое для зелёного. Он должен гореть только на такте 2."},{"type":"button","label":"С чего начать?","event":"hint"}],"transitions":[{"event":"button:hint","to":"greenHelp"}]},
+    "busy":{"pose":"thinking","interaction":"green","content":[{"type":"text","value":"Сейчас соединяем только новую схему в «Цикле». Если перенести старый провод, другой огонь потеряет сигнал."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"green"}]},
+    "greenHelp":{"pose":"thinking","interaction":"green","content":[{"type":"text","value":"Как узнать, чей сейчас черёд? Вспомни, где хранится номер такта."},{"type":"button","label":"Какие блоки взять?","event":"more"}],"transitions":[{"event":"button:more","to":"greenParts"}]},
+    "greenParts":{"pose":"pointing","interaction":"green","content":[{"type":"text","value":"Сравни «Прочитать: такт» с числом 2. Возьми новые блоки «Целое» и «Равно». По ответу сравнения включай или гаси зелёный огонь с помощью цифровой записи."},{"type":"button","label":"Как соединить?","event":"more"}],"transitions":[{"event":"button:more","to":"greenWire"}]},
+    "greenWire":{"pose":"pointing","interaction":"green","content":[{"type":"text","value":"Подключи такт и двойку к А и Б блока «Равно». Подай «Результат» на «Значение» блока «Цифровая запись» для зелёного выхода 18."},{"type":"button","label":"К заданию","event":"back"}],"transitions":[{"event":"button:back","to":"green"}]},
+    "flow":{"pose":"thinking","interaction":"flow","content":[{"type":"text","value":"Все три сравнения готовы. Чтобы огни увидели один и тот же свежий такт, от начала функции веди поток сначала к «Записать: такт». Затем пройди через все три цифровые записи в любом порядке и заверши цепочку на конце функции."},{"type":"button","label":"Как провести поток?","event":"hint"}],"transitions":[{"event":"button:hint","to":"flowHelp"}]},
+    "flowHelp":{"pose":"pointing","interaction":"flow","content":[{"type":"text","value":"Соединяй «След» с «Пред». Если поставить огонь до записи такта, он получит старое число. Сначала запиши такт, потом обнови каждый выход и закончи цепочку."}]},
+    "predict":{"pose":"thinking","content":[{"type":"text","value":"Прошло три секунды. После двойки остаток снова равен нулю. Какой огонь загорится?"},{"type":"button","label":"Красный","event":"yes"},{"type":"button","label":"Зелёный","event":"no"}],"transitions":[{"event":"button:yes","to":"finish"},{"event":"button:no","to":"again"}]},
+    "again":{"pose":"thinking","content":[{"type":"text","value":"Зелёный ждёт двойку. Какой огонь сравнивает такт с нулём?"},{"type":"button","label":"Попробую ещё","event":"back"}],"transitions":[{"event":"button:back","to":"predict"}]},
+    "finish":{"pose":"happy","content":[{"type":"text","value":"Верно, красный! Каждый круг программа заново читает время и записывает такт. Все три выхода получают ответ, чтобы новый огонь зажёгся, а прежний погас. Целые секунды меняются раз в секунду, поэтому между сменами цвета ответы повторяются."},{"type":"button","label":"Завершить","event":"done"}],"transitions":[{"event":"button:done","to":"done"}]},
+    "done":{"terminal":true}
+  }
+}

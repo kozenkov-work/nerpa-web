@@ -5,13 +5,13 @@ export default {
   label: "Установить значение пина",
   color: blockColors.pin,
   inputs: {
-    value: {
-      type: "boolean",
-      label: "Значение"
-    },
     prev: {
       type: "flow",
       label: "Пред"
+    },
+    value: {
+      type: "boolean",
+      label: "Значение"
     },
   },
   outputs: {
@@ -20,7 +20,7 @@ export default {
       label: "След"
     }
   },
-  fields: [{ name: "pin", type: "number", defaultValue: 0 }],
+  fields: [{ name: "pin", label: "Номер пина", type: "number", defaultValue: 0 }],
   fabric: (block) => {
     return { ...block, pin: 0 };
   },

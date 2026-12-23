@@ -1,0 +1,77 @@
+.project:has(> .lesson-coach) {
+  position: relative;
+}
+
+.lesson-coach {
+  --mascot-size: clamp(150px, 13vw, 180px);
+  --mascot-drop: calc(var(--mascot-size) * 0.1);
+  position: absolute;
+  grid-area: 2 / 1 / 3 / -1;
+  right: 16px;
+  bottom: 12px;
+  z-index: 4001;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: min(332px + var(--mascot-size), 100% - 32px);
+  font-size: 14px;
+
+  .lesson-bubble {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    min-width: 0;
+    gap: 6px;
+    padding: 12px 14px;
+    border: 1px solid var(--grid-dot);
+    border-radius: 12px;
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 6px 18px var(--shadow);
+    overflow-wrap: anywhere;
+
+    &::after {
+      content: "";
+      position: absolute;
+      right: -6px;
+      // The mouth sits 44 units above the bottom of the 96-unit SVG.
+      bottom: clamp(14px, var(--mascot-size) * 44 / 96 - var(--mascot-drop) - 6px, 100% - 25px);
+      width: 10px;
+      height: 10px;
+      background: inherit;
+      border-top: inherit;
+      border-right: inherit;
+      transform: rotate(45deg);
+    }
+  }
+
+  img {
+    width: var(--mascot-size);
+    flex: none;
+    transform: translateY(var(--mascot-drop));
+  }
+  button { pointer-events: auto; }
+
+  @media (max-width: 860px), (max-height: 640px) {
+    --mascot-size: clamp(64px, 17vmin, 120px);
+    right: 8px;
+    bottom: 6px;
+    max-width: min(292px + var(--mascot-size), 100% - 16px);
+    font-size: 13px;
+    line-height: 1.35;
+
+    .lesson-bubble { padding: 8px 10px; gap: 4px; }
+    button { padding: 5px 9px; }
+  }
+}
+
+.project [data-lesson-highlight],
+.new-block-panel .category:has(> .childs.hidden [data-lesson-highlight]) > .header {
+  outline: 2px solid #75dfca;
+  outline-offset: 2px;
+}
+
+.project .block-fields [data-lesson-highlight] {
+  outline-offset: -2px;
+}

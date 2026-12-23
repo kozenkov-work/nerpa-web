@@ -1,10 +1,13 @@
-import Input from "@/shared/components/ui/Input";
+import { NumberInput, TextInput } from "@/shared/components/ui/Input";
 import Select from "@/shared/components/ui/Select";
 
-export function BlockField({ field, value, onChange }) {
+export function BlockField({ field, value, onChange, target }) {
   if (!field.options) {
-    return <Input label={field.label} type={field.type} step={field.step} value={value} onInput={(event) => onChange(event.currentTarget.value)} />;
+    const Field = field.type === "number" ? NumberInput : TextInput;
+    return <Field {...target} label={field.label} step={field.step} value={value} onInput={(event) => {
+      if (onChange(event.currentTarget.value)?.ok === false) event.currentTarget.value = value;
+    }} />;
   }
   const control = <Select value={field.normalize ? field.normalize(value) : value} options={field.options} onChange={onChange} />;
-  return field.label ? <label>{field.label}{control}</label> : control;
+  return field.label ? <label {...target}>{field.label}{control}</label> : control;
 }

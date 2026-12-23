@@ -6,7 +6,7 @@ import { clearProjectUndo } from "@/pages/BlocksEditor/undo.js";
 import { clearErrors } from "@/pages/BlocksEditor/models/ErrorsModel.js";
 import { rememberProjectFolder } from "@/pages/PythonEditor/disk/store.js";
 import Icon from "@/shared/components/ui/Icon";
-import Input from "@/shared/components/ui/Input";
+import { TextInput } from "@/shared/components/ui/Input";
 import Modal, { ModalActions } from "@/shared/components/ui/Modal";
 import Divider from "@/shared/components/ui/Divider";
 import { notify } from "@/shared/components/ui/Notification";
@@ -80,7 +80,7 @@ function SettingsDialog({ project, card, busy, close, children }) {
   return (
     <Modal title="Настройки проекта" onClose={close}>
       <form className="project-settings" onSubmit={rename}>
-        <Input label="Название проекта" value={name} onInput={(event) => setName(event.currentTarget.value)}
+        <TextInput label="Название проекта" value={name} onInput={(event) => setName(event.currentTarget.value)}
           message={duplicate ? "Проект с таким названием уже есть." : ""}
           status={duplicate ? "error" : undefined} autoFocus required />
         {children && <><Divider />{children}</>}

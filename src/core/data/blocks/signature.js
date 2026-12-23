@@ -31,6 +31,23 @@ export function endSockets(fn = signature.value) {
   return { inputs: fn.outputs || {}, outputs: {} };
 }
 
+export function withInitialBoundaries(fn) {
+  const start = crypto.randomUUID();
+  const end = crypto.randomUUID();
+  const blocks = {
+    [start]: { type: "flow-functions-start" },
+    [end]: { type: "flow-functions-end" },
+  };
+  return {
+    ...fn,
+    blocks: syncFunctionBlocks({ ...fn, blocks }),
+    positions: {
+      [start]: { x: 360, y: 180 },
+      [end]: { x: 760, y: 180 },
+    },
+  };
+}
+
 export function syncFunctionBlocks(fn, callee) {
   const blocks = fn.blocks || {};
   const shapes = Object.fromEntries(Object.entries(blocks).flatMap(([id, block]) => {

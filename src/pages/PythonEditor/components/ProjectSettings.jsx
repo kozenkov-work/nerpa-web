@@ -1,5 +1,5 @@
 import { ProjectSettings as SharedSettings } from "@/shared/components/editor/ProjectSettings.jsx";
-import Input from "@/shared/components/ui/Input";
+import { TextInput } from "@/shared/components/ui/Input";
 import Icon from "@/shared/components/ui/Icon";
 import { useFolderSync } from "../disk/useFolderSync.js";
 
@@ -16,7 +16,7 @@ export function ProjectSettings({ project, saveRequest, snapshot, applyFiles }) 
   return (
     <SharedSettings project={project} busy={busy}>
       <section aria-label="Папка на диске">
-        <Input label="Папка на диске" value={folder?.name ?? ""} placeholder="Выберите папку"
+        <TextInput label="Папка на диске" value={folder?.name ?? ""} placeholder="Выберите папку"
           title={folder?.name} message={folderStatus}
           status={status?.kind === "permission" ? "warning" : status?.kind} readOnly actions={(
             <>

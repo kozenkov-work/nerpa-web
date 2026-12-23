@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import Input from "@/shared/components/ui/Input";
+import { TextInput } from "@/shared/components/ui/Input";
 
 export function EntryName({ name = "", label, placeholder, onCommit, onClose }) {
   const input = useRef(null);
@@ -31,7 +31,7 @@ export function EntryName({ name = "", label, placeholder, onCommit, onClose }) 
   return (
     <span className="python-editor-entry-name" onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()} onContextMenu={(event) => event.stopPropagation()}>
-      <Input ref={input} aria-label={label} message={error} status={error ? "error" : undefined} placeholder={placeholder}
+      <TextInput ref={input} aria-label={label} message={error} status={error ? "error" : undefined} placeholder={placeholder}
         defaultValue={name} onInput={() => setError("")}
         onBlur={(event) => commit(event.currentTarget.value)}
         onKeyDown={(event) => {

@@ -1,6 +1,7 @@
 import { getBlockDefinition } from "@/core/data/blocks/index";
 import { namedPinReference } from "@/core/data/blocks/pinCategory";
 import { BlockField } from "./BlockField.jsx";
+import { useLessonTarget } from "@/shared/components/editor/LessonCoach/index.jsx";
 import { BlockHeading } from "./BlockHeading.jsx";
 import functionsModel from "../../models/FunctionsModel";
 import Connection from "./Connection";
@@ -31,6 +32,7 @@ export default function Block({
   const inputs = shape.inputs;
   const outputs = shape.outputs;
   const fields = block.fields;
+  const target = useLessonTarget();
 
   return (
     <div
@@ -39,6 +41,7 @@ export default function Block({
       ref={forwardedRef}
       onClick={onClick}
       id={id ? `block-${id}` : ""}
+      {...target(id ? `block:${id}` : `palette:${type}`)}
     >
       <BlockHeading label={label} onRemove={onRemove} />
       {fields?.length > 0 && onUpdate && (
@@ -51,6 +54,7 @@ export default function Block({
             <BlockField
               key={field.name}
               field={field}
+              target={target(`block:${id}:${field.name}`)}
               value={contentProps[field.name] ?? field.defaultValue}
               onChange={(value) => onUpdate({ [field.name]: value })}
             />

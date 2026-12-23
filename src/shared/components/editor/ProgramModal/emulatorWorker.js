@@ -11,6 +11,7 @@ self.onmessage = async ({ data }) => {
   }
   const { program, moduleUrl } = data;
   const lines = [];
+  const lastWrites = new Map();
 
   function publish(status, error) {
     if (!status && !lines.length) return;
@@ -20,7 +21,18 @@ self.onmessage = async ({ data }) => {
   try {
     const { default: createNerpa } = await import(/* @vite-ignore */ moduleUrl);
     const vm = await createNerpa({
-      print: (line) => lines.push(line),
+      print(line) {
+        const write = /^(Цифровая|Аналоговая) запись в GPIO (0|[1-9]\d*) → (0|[1-9]\d*)$/.exec(line);
+        if (write) {
+          const [, kind, pin, value] = write;
+          if (Number(value) <= (kind === "Цифровая" ? 1 : 4095)) {
+            const key = `${kind}:${pin}`;
+            if (lastWrites.get(key) === value) return;
+            lastWrites.set(key, value);
+          }
+        }
+        lines.push(line);
+      },
       nerpaReadInput: (pin, analog, value) => new Promise((resolve) => {
         resolveInput = resolve;
         self.postMessage({ input: { pin, analog, value }, lines: lines.splice(0) });

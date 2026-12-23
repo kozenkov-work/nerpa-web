@@ -3,6 +3,7 @@ import { LocationProvider, Router, Route, useRoute } from 'preact-iso';
 
 import { Header } from './components/Header.jsx';
 import { Home } from './pages/Home/index.jsx';
+import { CourseDetail, LessonPage } from './pages/Home/Courses.jsx';
 import { BlocksEditor } from './pages/BlocksEditor/index.jsx';
 import { PythonEditor } from './pages/PythonEditor/index.jsx';
 import projectsModel from "./models/ProjectsModel.js";
@@ -25,6 +26,8 @@ export function App() {
 			<main>
 				<Router>
 					<Route path="/" component={Home} />
+					<Route path="/course/:course" component={CourseDetail} />
+					<Route path="/lesson/:course/:lesson/:id" component={LessonPage} />
 					<Route path="/project/:id" component={ProjectEditor} />
 					<Route default component={NotFound} />
 				</Router>

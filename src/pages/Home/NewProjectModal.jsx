@@ -1,5 +1,5 @@
 import { useSignal } from "@preact/signals";
-import Input from "@/shared/components/ui/Input";
+import { TextInput } from "@/shared/components/ui/Input";
 import Icon from "@/shared/components/ui/Icon";
 import Modal, { ModalActions } from "@/shared/components/ui/Modal";
 import { BLOCKS_CODE, projectTypes } from "@/core/consts/projectTypes.js";
@@ -13,9 +13,8 @@ export function NewProjectModal({ onClose, onCreate }) {
         event.preventDefault();
         onCreate(name.value, type.value);
       }}>
-        <Input
+        <TextInput
           label="Название проекта"
-          type="text"
           required
           autoFocus
           placeholder="Например, Светофор"

@@ -1,6 +1,6 @@
 import { useSignal } from "@preact/signals";
 import Icon from "@/shared/components/ui/Icon";
-import Input from "@/shared/components/ui/Input";
+import { TextInput } from "@/shared/components/ui/Input";
 import { ModalActions } from "@/shared/components/ui/Modal";
 import Select from "@/shared/components/ui/Select";
 import { variableTypes } from "@/core/consts/valueTypes";
@@ -38,7 +38,7 @@ export function VariableForm({ project, variable, onClose }) {
           onClose();
         }
       }}>
-      <Input
+      <TextInput
         label={variable ? undefined : "Название"}
         aria-label={variable ? "Название переменной" : undefined}
         autoFocus

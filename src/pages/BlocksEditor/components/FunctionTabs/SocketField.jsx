@@ -1,6 +1,6 @@
 import Icon from "@/shared/components/ui/Icon";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import Input from "@/shared/components/ui/Input";
+import { TextInput } from "@/shared/components/ui/Input";
 import { connectionsColors } from "@/core/data/colors";
 
 import { variableTypes } from "@/core/consts/valueTypes";
@@ -39,7 +39,7 @@ export function SocketField({ item, isOutput = false, editing, picking, update, 
     <div className="socket">
       {!isOutput && typeButton}
       {isEditing ? (
-        <Input
+        <TextInput
           ref={field}
           aria-label="Имя порта"
           defaultValue={item.label}
